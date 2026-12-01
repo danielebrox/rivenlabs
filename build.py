@@ -1,0 +1,261 @@
+#!/usr/bin/env python3
+"""Costruisce il sito del profilo e quello di RivenLabs a partire dai file in content/.
+
+Uso:
+  python build.py --site profile --out _site     sito del profilo
+  python build.py --site lab --out _site         sito di RivenLabs
+  python build.py --preview --out anteprima      entrambi, il lab in /lab/, con segnaposto visibili
+
+L'inglese (britannico) sta nella radice del sito, l'italiano in /it/.
+Si modificano i file YAML in content/; questo script di solito non va toccato.
+"""
+import argparse, html, json, random, re, shutil
+from pathlib import Path
+import yaml
+
+HERE = Path(__file__).parent
+C = {n: yaml.safe_load((HERE / 'content' / f'{n}.yml').read_text(encoding='utf-8'))
+     for n in ['site', 'profile', 'lab', 'talks', 'publications', 'projects', 'experiments']}
+LANGS = ['en', 'it']
+E = lambda s: html.escape(str(s), quote=True)
+
+def typo(s):
+    """Apostrofi e virgolette tipografiche; niente lineette lunghe o medie."""
+    s = str(s)
+    s = re.sub(r"(?<=\w)'(?=\w)", '’', s)
+    s = re.sub(r"(^|[\s(>])'", r'\1‘', s)
+    s = s.replace("'", '’')
+    return s.replace(' – ', ' - ').replace('–', '-').replace('—', ', ')
+
+def tr(x, lang):
+    if isinstance(x, dict) and set(x) & set(LANGS):
+        x = x.get(lang) or x.get('en')
+    return '' if x is None else typo(x)
+
+# ---------- etichette dell'interfaccia ----------
+UI = {
+ 'en': dict(skip='Skip to content', nav='Main', research='Research', projects='Projects', talks='Talks',
+            publications='Publications', cv='CV', other='Italiano', b_talks='Talks and slides', b_cv='Download CV',
+            scene='Enter RivenLabs', photo='photo coming', talks_h='Talks and slides', pubs_h='Selected publications',
+            more='All publications on ORCID', cv_h='Curriculum vitae', bio_h='Teaching and background',
+            lab_b='Enter RivenLabs', slides='Slides', slides_todo='slides to link', upcoming='upcoming',
+            paper='paper', invited='invited', webinar='webinar', symposium='symposium', keynote='keynote',
+            experiments='Experiments', tryit='Try it', profile='Daniele Agostini', steps=['idea', 'prototype', 'pilot', 'available'],
+            status='Status', comment='Comment', yes='yes', partly='partly', no='no', back='Daniele’s profile'),
+ 'it': dict(skip='Vai al contenuto', nav='Navigazione', research='Ricerca', projects='Progetti', talks='Interventi',
+            publications='Pubblicazioni', cv='CV', other='English', b_talks='Interventi e slide', b_cv='Scarica il CV',
+            scene='Entra in RivenLabs', photo='foto in arrivo', talks_h='Interventi e slide', pubs_h='Pubblicazioni selezionate',
+            more='Tutte le pubblicazioni su ORCID', cv_h='Curriculum vitae', bio_h='Didattica e percorso',
+            lab_b='Entra in RivenLabs', slides='Slide', slides_todo='slide da collegare', upcoming='in arrivo',
+            paper='paper', invited='su invito', webinar='webinar', symposium='simposio', keynote='keynote',
+            experiments='Esperimenti', tryit='Prova', profile='Daniele Agostini', steps=['idea', 'prototipo', 'pilota', 'disponibile'],
+            status='Stato', comment='Commento', yes='sì', partly='in parte', no='no', back='Profilo di Daniele'),
+}
+
+# ---------- icone a pixel ----------
+ICONS = {
+'chat': ["..AAAAAAA...", ".AAAAAAAAA..", ".AAwAwAwAA..", ".AAAAAAAAA..", "..AAAAAAA...", "..AA.BBBBBB.",
+         "..A.BBBBBBBB", "....BBwBwBBB", "....BBBBBBBB", ".....BBBBBB.", ".........BB.", "..........B."],
+'rubric': ["....KKKK....", "..PPKKKKPP..", "..PwwwwwwP..", "..PGwSSSwP..", "..PwwwwwwP..", "..PGwSSSwP..",
+           "..PwwwwwwP..", "..PRwSSSwP..", "..PwwwwwwP..", "..PPPPPPPP..", "............", "............"],
+'temple': [".....TT.....", "....TTTT....", "...TTTTTT...", "..TTTTTTTT..", ".TTTTTTTTTT.", "............",
+           "..C.C..C.C..", "..C.C..C.C..", "..C.C..C.C..", "..C.C..C.C..", ".TTTTTTTTTT.", "TTTTTTTTTTTT"],
+'robot': ["..A......A..", "...A....A...", "..RRRRRRRR..", ".RRRRRRRRRR.", ".RSSSSSSSSR.", ".RSkSSSSkSR.",
+          ".RSSSSSSSSR.", ".RSSSkkSSSR.", ".RRRRRRRRRR.", "...RRRRRR...", "..RRRRRRRR..", "..RR....RR.."],
+'bars': ["..........G.", "..........G.", "......B...G.", "......B...G.", "..M...B...G.", "..M...B...G.",
+         "..M...B...G.", "..M...B...G.", "..M...B...G.", "..M...B...G.", "............", "LLLLLLLLLLLL"],
+'bust': ["....HHHH....", "...HHHHHH...", "...FFFFFF...", "...FkFFkF...", "...FFFFFF...", "....FFFF....",
+         ".....NN.....", "..CCCCCCCC..", ".CCCCCCCCCC.", ".CCCCCCCCCC.", ".CCCCCCCCCC.", "............"],
+'pencil': [".........RR.", "........RRRR", ".......YYRR.", "......YYYY..", ".....YYYY...", "....YYYY....",
+           "...YYYY.....", "..YYYY......", ".WWYY.......", ".WWW........", "KK..........", "............"],
+'scroll': [".PPPPPPPPP..", "PwwwwwwwwwP.", ".PwSSSSSSwP.", ".PwwwwwwwwP.", ".PwSSSSSwwP.", ".PwwwwwwwwP.",
+           ".PwSSSSSSwP.", ".PwwwwwwwwP.", ".PwSSSwwwwP.", ".PwwwwwwwwwP", "..PPPPPPPPP.", "............"],
+'face': ["..HHHHHHHH..", ".HHHHHHHHHH.", ".HFFFFFFFFH.", ".FFkFFFFkFF.", ".FFFFFFFFFF.", ".FFFFNNFFFF.",
+         ".FFkFFFFkFF.", "..FFkkkkFF..", "...FFFFFF...", "....FFFF....", "............", "............"],
+}
+DAY = dict(A='#2fb6c9', B='#c2306a', w='#ffffff', K='#13262b', P='#12504f', G='#3f8f5a', S='#9fb4b3', R='#c2306a',
+           T='#0d3b3e', C='#12504f', M='#c2306a', L='#13262b', H='#13262b', F='#f0b23b', k='#13262b', N='#d49a2f',
+           Y='#f0b23b', W='#f6d9a7')
+NIGHT = dict(DAY, R='#7b3cff', S='#c9b8ff', k='#15123a', P='#c9b8ff', w='#26206a', K='#f0b23b',
+             C='#7b3cff', B='#7b3cff', G='#f0b23b', M='#7b3cff', L='#c9b8ff', H='#c9b8ff', T='#c9b8ff')
+
+def icon(name, pal=DAY):
+    g = ICONS[name]; h = len(g); w = max(len(r) for r in g)
+    rects = ''.join(f'<rect x="{x}" y="{y}" width="1" height="1" fill="{pal[c]}"/>'
+                    for y, r in enumerate(g) for x, c in enumerate(r) if c != '.')
+    return f'<svg class="px" viewBox="0 0 {w} {h}" aria-hidden="true">{rects}</svg>'
+
+def ground():
+    rnd = random.Random(7); cols = 120; out = []
+    for x in range(cols):
+        top = rnd.choice([2, 2, 3, 3, 3, 4, 5]); out.append(f'<rect x="{x}" y="{top}" width="1" height="{8-top}" fill="#ffffff"/>')
+        if rnd.random() < .12: out.append(f'<rect x="{x}" y="{top-1}" width="1" height="1" fill="#3f8f5a"/>')
+        if rnd.random() < .04: out.append(f'<rect x="{x}" y="{top-2}" width="1" height="1" fill="#c2306a"/>')
+    return f'<svg class="ground px" viewBox="0 0 {cols} 8" preserveAspectRatio="none" aria-hidden="true">{"".join(out)}</svg>'
+
+# ---------- impaginazione comune ----------
+class Ctx:
+    def __init__(self, site, lang, preview):
+        self.site, self.lang, self.preview, self.u = site, lang, preview, UI[lang]
+        self.root = '' if lang == 'en' else '../'          # dalla pagina alla radice del sito
+    def other_lang(self):
+        return 'it/index.html' if self.lang == 'en' else '../index.html'
+    def cross(self, target):
+        """Link all'altro sito (profilo o lab) nella stessa lingua."""
+        suffix = '' if self.lang == 'en' else 'it/'
+        if not self.preview:
+            return C['site'][f'{target}_url'] + suffix
+        f = suffix + 'index.html'
+        if target == 'lab':     # anteprima: lab dentro /lab/
+            return self.root + 'lab/' + f
+        return self.root + '../' + f
+
+def head(c, title, desc, base_url):
+    alt = (f'<link rel="alternate" hreflang="en-GB" href="{base_url}"><link rel="alternate" hreflang="it" href="{base_url}it/">'
+           f'<link rel="alternate" hreflang="x-default" href="{base_url}">')
+    return (f'<!doctype html><html lang="{"en-GB" if c.lang == "en" else "it"}"><head><meta charset="utf-8">'
+            f'<meta name="viewport" content="width=device-width, initial-scale=1"><title>{E(title)}</title>'
+            f'<meta name="description" content="{E(desc)}"><meta property="og:title" content="{E(title)}">'
+            f'<meta property="og:description" content="{E(desc)}"><meta property="og:image" content="{base_url}assets/rivenlabs-scene.jpg">'
+            f'{alt}<link rel="icon" href="{c.root}assets/rivenlabs-mark.png"><link rel="stylesheet" href="{c.root}assets/style.css"></head>')
+
+def footer(c, address):
+    s = C['site']
+    return (f'<footer id="contact"><div class="wrap"><p>{address}</p><div class="links">'
+            f'<a href="mailto:{s["email"]}">{s["email"]}</a><a href="{s["orcid"]}">ORCID</a><a href="{s["github"]}">GitHub</a></div></div></footer>')
+
+def exists(rel): return (HERE / rel).exists()
+
+# ---------- profilo ----------
+def profile_page(c):
+    u, L, P, S = c.u, c.lang, C['profile'], C['site']
+    has_cv = exists(S['cv_file']) or c.preview
+    nav = [('research', u['research']), ('projects', u['projects']), ('talks', u['talks']), ('publications', u['publications'])]
+    if has_cv: nav.append(('cv', u['cv']))
+    out = [head(c, tr(P['title'], L), tr(P['description'], L), S['profile_url']), '<body class="home">',
+           f'<a class="skip" href="#main">{u["skip"]}</a><header class="top"><div class="wrap">'
+           f'<a class="brand" href="{c.root}{"" if L == "en" else "it/"}index.html">{icon("face")}Daniele Agostini</a>'
+           f'<nav aria-label="{u["nav"]}">' + ''.join(f'<a href="#{k}">{v}</a>' for k, v in nav) +
+           f'<a href="{c.cross("lab")}">RivenLabs</a><a class="lang" href="{c.other_lang()}" hreflang="{"it" if L == "en" else "en-GB"}">{u["other"]}</a></nav></div></header>']
+    if exists(S['photo']):
+        portrait = f'<div class="portrait"><img src="{c.root}{S["photo"]}" alt="Daniele Agostini" width="400" height="400"></div>'
+    elif c.preview:
+        portrait = f'<div class="portrait"><div class="ph">{icon("bust")}{u["photo"]}</div></div>'
+    else:
+        portrait = ''
+    cv_btn = f'<a class="btn ghost" href="#cv">{u["b_cv"]}</a>' if has_cv else ''
+    out.append(f'<main id="main"><section class="hero"><div class="wrap"><div><div class="who">{portrait}<div><h1>Daniele<br>Agostini</h1>'
+               f'<p class="role">{tr(P["role"], L)}</p></div></div><p class="claim">{tr(P["claim"], L)}</p>'
+               f'<div class="actions"><a class="btn" href="#talks">{u["b_talks"]}</a>{cv_btn}</div></div>'
+               f'<a class="scene" href="{c.cross("lab")}"><img src="{c.root}assets/rivenlabs-scene.jpg" alt="" width="1000" height="1000">'
+               f'<span>{u["scene"]} <i class="mini">{icon("robot", NIGHT)}</i></span></a></div>{ground()}</section>')
+    # ricerca
+    out.append(f'<section class="band" id="research"><div class="wrap"><h2>{u["research"]}</h2><p class="lead">{tr(P["research_intro"], L)}</p><div class="strands">')
+    for r in P['research']:
+        out.append(f'<article class="strand">{icon(r["icon"])}<div><h3>{tr(r["title"], L)}</h3><p>{tr(r["text"], L)}</p>'
+                   f'<a href="{E(r["link"])}">{tr(r["link_text"], L)}</a></div></article>')
+    out.append('</div></div></section>')
+    # progetti
+    out.append(f'<section class="band" id="projects"><div class="wrap"><h2>{u["projects"]}</h2><ul class="rows">')
+    for p in C['projects']:
+        link = f' <a href="{E(p["link"])}">{tr(p.get("link_text"), L)}</a>' if p.get('link') else ''
+        out.append(f'<li><span class="when">{tr(p["when"], L)}</span><div><h3>{tr(p["name"], L)}</h3><p>{tr(p["text"], L)}{link}</p></div></li>')
+    out.append('</ul></div></section>')
+    # interventi
+    out.append(f'<section class="band" id="talks"><div class="wrap"><h2>{u["talks_h"]}</h2><p class="lead">{tr(P["talks_intro"], L)}</p>')
+    years = sorted({str(t['year']) for t in C['talks']}, reverse=True)
+    for y in years:
+        out.append(f'<div class="year"><h3>{y}</h3><ul class="talks">')
+        for t in [t for t in C['talks'] if str(t['year']) == y]:
+            chips = [f'<span class="chip">{tr(t["date"], L)}</span>']
+            if t.get('upcoming'): chips.append(f'<span class="chip next">{u["upcoming"]}</span>')
+            chips.append(f'<span class="chip">{u.get(t.get("type", "paper"), t.get("type", ""))}</span>')
+            if t.get('slides'): chips.append(f'<a class="slides" href="{E(t["slides"])}">{u["slides"]}</a>')
+            elif c.preview and not t.get('upcoming'): chips.append(f'<span class="slides todo">{u["slides_todo"]}</span>')
+            out.append(f'<li><div class="t">{E(tr(t["title"], L))}</div><div class="v">{E(tr(t["venue"], L))}</div><div class="chips">{"".join(chips)}</div></li>')
+        out.append('</ul></div>')
+    out.append('</div></section>')
+    # pubblicazioni
+    out.append(f'<section class="band pubs" id="publications"><div class="wrap"><h2>{u["pubs_h"]}</h2><ul class="rows">')
+    for p in C['publications']:
+        out.append(f'<li><span class="when">{p["year"]}</span><div><div class="t"><h3><a href="{E(p["url"])}">{E(tr(p["title"], L))}</a></h3></div>'
+                   f'<p class="meta">{E(tr(p["authors"], L))}. <i>{E(tr(p["venue"], L))}</i></p></div></li>')
+    out.append(f'</ul><p class="more"><a href="{S["orcid"]}">{u["more"]}</a></p></div></section>')
+    if has_cv:
+        out.append(f'<section class="band cv" id="cv"><div class="wrap">{icon("scroll")}<div><h2>{u["cv_h"]}</h2><p>{tr(S["cv_text"], L)}</p></div>'
+                   f'<a class="btn" href="{c.root}{S["cv_file"]}">{u["b_cv"]}</a></div></section>')
+    out.append(f'<section class="band bio" id="teaching"><div class="wrap"><h2>{u["bio_h"]}</h2><div class="cols">'
+               + ''.join(f'<p>{typo(p)}</p>' for p in P['bio'][L]) + '</div></div></section>')
+    out.append(f'<section class="band labteaser"><div class="wrap"><img class="mark" src="{c.root}assets/rivenlabs-mark.png" alt="RivenLabs" width="330" height="161">'
+               f'<div><h2>RivenLabs</h2><p>{tr(P["lab_teaser"], L)}</p><div class="actions"><a class="btn" href="{c.cross("lab")}">{u["lab_b"]}</a></div></div></div></section>')
+    out.append('</main>' + footer(c, tr(P['address'], L)) + '</body></html>')
+    return ''.join(out)
+
+# ---------- RivenLabs ----------
+def lab_page(c):
+    u, L, B, S = c.u, c.lang, C['lab'], C['site']
+    D = B['demo']
+    out = [head(c, tr(B['title'], L), tr(B['description'], L), S['lab_url']), '<body class="lab">',
+           f'<a class="skip" href="#main">{u["skip"]}</a><header class="top"><div class="wrap">'
+           f'<a class="brand" href="{c.root}{"" if L == "en" else "it/"}index.html"><img src="{c.root}assets/rivenlabs-mark.png" alt="" width="58" height="28">RivenLabs</a>'
+           f'<nav aria-label="{u["nav"]}"><a href="#experiments">{u["experiments"]}</a><a href="#demo">{u["tryit"]}</a>'
+           f'<a href="{c.cross("profile")}">{u["profile"]}</a><a class="lang" href="{c.other_lang()}" hreflang="{"it" if L == "en" else "en-GB"}">{u["other"]}</a></nav></div></header>']
+    first_link = tr(C['experiments'][-1]['links'][0]['text'], L)
+    out.append(f'<main id="main"><section class="labhero"><div class="wrap"><div><img class="mark" src="{c.root}assets/rivenlabs-mark.png" alt="" width="330" height="161">'
+               f'<h1>RivenLabs</h1><p class="claim">{tr(B["claim"], L)}</p><div class="actions"><a class="btn" href="#demo">{first_link}</a>'
+               f'<a class="btn ghost" href="{c.cross("profile")}">{u["back"]}</a></div></div>'
+               f'<div class="scene"><img src="{c.root}assets/rivenlabs-scene.jpg" alt="" width="1000" height="1000"></div></div></section>')
+    out.append(f'<section class="band" id="experiments"><div class="wrap"><h2>{u["experiments"]}</h2><p class="lead">{tr(B["experiments_intro"], L)}</p><ul class="quests">')
+    for x in C['experiments']:
+        links = '<br>'.join((f'<a href="{E(l["url"])}">{tr(l["text"], L)}</a>' if l.get('url') else f'<span class="muted">{tr(l["text"], L)}</span>') for l in x.get('links', []))
+        lev = int(x['stage'])
+        bars = ''.join(f'<i class="{"on" if i < lev else ""}{" last" if i == lev - 1 else ""}"></i>' for i in range(4))
+        word = tr(x['status'], L)
+        out.append(f'<li class="quest">{icon(x["icon"], NIGHT)}<div><h3>{tr(x["title"], L)}</h3><p>{tr(x["text"], L)}</p><p>{links}</p></div>'
+                   f'<div class="status">{u["status"]}: {word}<div class="meter" aria-hidden="true">{bars}</div>'
+                   f'<div class="steps" aria-hidden="true">' + ''.join(f'<span>{s}</span>' for s in u['steps']) + '</div></div></li>')
+    out.append('</ul></div></section>')
+    ml = dict(y=u['yes'], p=u['partly'], n=u['no']); n = len(D['options'])
+    out.append(f'<section class="band demo" id="demo"><div class="wrap"><h2>{tr(D["title"], L)}</h2><div class="scenario">{tr(D["scenario"], L)}</div>'
+               f'<p>{tr(D["ask"], L)}</p><div class="choices">')
+    for i, o in enumerate(D['options']):
+        out.append(f'<button class="choice" type="button" aria-pressed="false" data-i="{i}"><span class="k">{"ABCDEF"[i]}</span><span>{tr(o, L)}</span></button>')
+    out.append('</div><div class="result" id="result" hidden aria-live="polite"><p class="verdict" id="verdict"></p><div class="scroll"><table class="grid"><thead><tr><th scope="col"></th>'
+               + ''.join(f'<th scope="col" class="c">{u["comment"]} {"ABCDEF"[i]}</th>' for i in range(n)) + '</tr></thead><tbody>')
+    for ci, cr in enumerate(D['criteria']):
+        cells = ''.join(f'<td class="c" data-col="{j}"><span class="dot {D["marks"][j][ci]}" aria-hidden="true"></span><span>{ml[D["marks"][j][ci]]}</span></td>' for j in range(n))
+        out.append(f'<tr><th scope="row">{tr(cr, L)}</th>{cells}</tr>')
+    out.append(f'</tbody></table></div><p>{tr(D["bridge"], L)}</p><p class="note">{tr(D["note"], L)}</p></div></div></section></main>')
+    out.append(footer(c, tr(C['profile']['address'], L)))
+    out.append('<script>{const v=document.getElementById("verdict"),r=document.getElementById("result"),bs=[...document.querySelectorAll(".choice")];'
+               f'const G={json.dumps(tr(D["verdict_best"], L))},B={json.dumps(tr(D["verdict_other"], L))},BEST={int(D["best"])};'
+               'bs.forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.i;bs.forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));'
+               'v.textContent=i===BEST?G:B;r.hidden=false;document.querySelectorAll(".grid td.c").forEach(td=>td.style.background=+td.dataset.col===i?"#f0b23b1f":"");}))}</script>')
+    out.append('</body></html>')
+    return ''.join(out)
+
+# ---------- scrittura ----------
+def write_site(site, out, preview):
+    out.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(HERE / 'assets', out / 'assets', dirs_exist_ok=True)
+    for L in LANGS:
+        c = Ctx(site, L, preview)
+        page = profile_page(c) if site == 'profile' else lab_page(c)
+        dest = out / ('' if L == 'en' else 'it') / 'index.html'
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(page, encoding='utf-8')
+    (out / '.nojekyll').write_text('')
+
+if __name__ == '__main__':
+    a = argparse.ArgumentParser()
+    a.add_argument('--site', choices=['profile', 'lab'])
+    a.add_argument('--out', default='_site')
+    a.add_argument('--preview', action='store_true')
+    args = a.parse_args()
+    out = Path(args.out)
+    if out.exists(): shutil.rmtree(out)
+    if args.preview:
+        write_site('profile', out, True); write_site('lab', out / 'lab', True)
+    else:
+        write_site(args.site, out, False)
+    print('ok', out)

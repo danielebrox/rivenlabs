@@ -1,0 +1,51 @@
+# TESTI DELLA PAGINA RIVENLABS
+
+title:
+  en: RivenLabs, Daniele Agostini's lab
+  it: RivenLabs, il laboratorio di Daniele Agostini
+description:
+  en: "AI prototypes and experiments for teaching and assessment: an LLM benchmark with rubrics and exemplars, AI as a classmate, museum avatars."
+  it: "Prototipi ed esperimenti di IA per insegnare e valutare: benchmark di LLM con rubriche ed exemplar, IA come compagno di gruppo, avatar museali."
+claim:
+  en: My prototype lab. This is where research questions become AI tools for teaching and assessment that you can try first-hand.
+  it: Il mio laboratorio di prototipi. Qui le domande di ricerca diventano strumenti di IA per insegnare e valutare, da provare in prima persona.
+experiments_intro:
+  en: "Each experiment starts from a question and moves through stages: idea, prototype, pilot with students and teachers, available tool."
+  it: "Ogni esperimento nasce da una domanda e avanza per tappe: idea, prototipo, pilota con studenti e docenti, strumento disponibile."
+
+# Esercizio interattivo sul feedback
+demo:
+  title: {en: "Try it: which feedback helps revision?", it: "Prova: quale feedback aiuta a rivedere?"}
+  scenario:
+    en: "A pre-service teacher plans an activity: <b>'After watching the video on the water cycle, groups make a poster.'</b> Her goal is for pupils to understand why clouds form."
+    it: "Una futura insegnante progetta un'attività: <b>«Dopo aver guardato il video sul ciclo dell'acqua, i gruppi preparano un poster.»</b> Il suo obiettivo è che gli alunni capiscano perché si formano le nuvole."
+  ask:
+    en: Which of these comments would help her most to revise the activity? Pick one.
+    it: Quale di questi commenti la aiuterebbe di più a rivedere l'attività? Scegline uno.
+  options:
+    - {en: "'Nice idea, the poster is engaging!'", it: "«Bella idea, il poster è coinvolgente!»"}
+    - {en: "'Add a final test.'", it: "«Inserisci una verifica finale.»"}
+    - {en: "'Which part of the poster would show that the group can explain condensation? Try asking for a caption that links cooling air to droplets forming.'", it: "«Quale parte del poster mostrerebbe che il gruppo sa spiegare la condensazione? Prova a chiedere una didascalia che colleghi il raffreddamento dell'aria alla formazione delle goccioline.»"}
+  best: 2
+  criteria:
+    - {en: Starts from the learning goal, it: Parte dall'obiettivo di apprendimento}
+    - {en: Says what to observe in pupils, it: Indica cosa osservare negli alunni}
+    - {en: Suggests a concrete revision, it: Propone una revisione concreta}
+    - {en: Opens a dialogue with the receiver, it: Apre un dialogo con chi lo riceve}
+  # una riga per commento, un valore per criterio: y = sì, p = in parte, n = no
+  marks:
+    - [n, n, n, n]
+    - [n, p, p, n]
+    - [y, y, y, y]
+  verdict_best:
+    en: "You picked the comment that meets all four criteria. One limit remains that the comment itself misses: a poster is a group product, so it does not show what each pupil understood."
+    it: "Hai scelto il commento che soddisfa tutti e quattro i criteri. Resta un limite che il commento stesso non vede: il poster è un prodotto di gruppo, quindi non mostra cosa ha capito ciascun alunno."
+  verdict_other:
+    en: "This comment leaves the teacher without a clear next step. Look at the table: the third comment links the goal to observable evidence and suggests a precise change."
+    it: "Questo commento lascia l'insegnante senza un passo successivo chiaro. Guarda la tabella: il terzo commento collega l'obiettivo a una prova osservabile e propone una modifica precisa."
+  bridge:
+    en: The benchmark applies the same reasoning, criterion by criterion, to feedback and grades written by language models.
+    it: Il benchmark applica lo stesso ragionamento, criterio per criterio, ai feedback e alle valutazioni scritti dai modelli linguistici.
+  note:
+    en: Scenario and comments were written for this site.
+    it: Scenario e commenti sono scritti per questo sito.

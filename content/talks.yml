@@ -1,0 +1,95 @@
+# INTERVENTI
+# Per aggiungerne uno, copia un blocco che inizia con "- year:" e mettilo in cima.
+# Campi:
+#   year      anno (raggruppa gli interventi)
+#   date      data in inglese e in italiano
+#   title     titolo dell'intervento (uguale nelle due lingue)
+#   venue     dove, in inglese e in italiano
+#   type      paper, invited, webinar, symposium, keynote
+#   upcoming  true se non è ancora avvenuto (mostra "upcoming")
+#   slides    link alle slide; lascia vuoto se non vuoi pubblicarle
+
+- year: 2026
+  date: {en: 9-11 December, it: 9-11 dicembre}
+  title: "Assembling Validity Evidence for Rubric-Based LLM Assessment: A Criterion-Level Protocol"
+  venue: {en: "WAILS 2026, Paris", it: "WAILS 2026, Parigi"}
+  type: paper
+  upcoming: true
+  slides:
+
+- year: 2026
+  date: {en: 19 November, it: 19 novembre}
+  title: "L'AI generativa per la valutazione e il feedback"
+  venue: {en: "FormID Brown Bag Webinar, University of Trento", it: "Brown Bag Webinar FormID, Università di Trento"}
+  type: webinar
+  slides:
+
+- year: 2026
+  date: {en: 17 November, it: 17 novembre}
+  title: "Faster, Richer, Quieter? What Happens When ChatGPT Joins the Group?"
+  venue: {en: "'AI as a classmate' webinar, University of Trento and Anglia Ruskin University", it: "Webinar «AI as a classmate», Università di Trento e Anglia Ruskin University"}
+  type: invited
+  slides:
+
+- year: 2026
+  date: {en: 28-30 September, it: 28-30 settembre}
+  title: "Collaborative Creativity in AI-Mediated Lesson Design: A Thematic Analysis"
+  venue: {en: "HELMeTO 2026, Cagliari, with E. Benini and H. Ballardini", it: "HELMeTO 2026, Cagliari, con E. Benini e H. Ballardini"}
+  type: paper
+  slides:
+
+- year: 2025
+  date: {en: 10-12 December, it: 10-12 dicembre}
+  title: "From Pedagogy to Technology: Designing a Moodle-Centric AI Agent for Meaningful Learning"
+  venue: {en: "WAILS 2025, Cagliari, with L. Duchi, C. Baldo and A. Giglio", it: "WAILS 2025, Cagliari, con L. Duchi, C. Baldo e A. Giglio"}
+  type: paper
+  slides:
+
+- year: 2025
+  date: {en: 2 December, it: 2 dicembre}
+  title: "TalkEdUVT: Voices shaping learning"
+  venue: {en: "Inaugural webinar, West University of Timișoara and the UNITA alliance", it: "Webinar inaugurale, West University of Timișoara e alleanza UNITA"}
+  type: invited
+  slides:
+
+- year: 2025
+  date: {en: 6 November, it: 6 novembre}
+  title: "Pari artificiali, apprendimento autentico"
+  venue: {en: "Informatici Senza Frontiere festival and IPRASE, Rovereto", it: "Festival Informatici Senza Frontiere e IPRASE, Rovereto"}
+  type: invited
+  slides:
+
+- year: 2025
+  date: {en: 30 June - 2 July, it: 30 giugno - 2 luglio}
+  title: "AI as a Team Member for Educational Design: School Teacher Feedback from a Two-Year Study"
+  venue: {en: "EDULEARN25, Palma, with A. Serbati", it: "EDULEARN25, Palma di Maiorca, con A. Serbati"}
+  type: paper
+  slides:
+
+- year: 2025
+  date: {en: 27 April, it: 27 aprile}
+  title: "AI as a Team Member for Designing Educational Interventions"
+  venue: {en: "AERA Annual Meeting, Denver, symposium 'Blending Human and AI Feedback'", it: "AERA Annual Meeting, Denver, simposio «Blending Human and AI Feedback»"}
+  type: symposium
+  slides:
+
+- year: 2024
+  date: {en: 25-28 November, it: 25-28 novembre}
+  title: "Large Language Models for the Assessment of Students' Authentic Tasks: A Replication Study in Higher Education"
+  venue: {en: "AIxEDU 2024, Bolzano, with F. Picasso and H. Ballardini", it: "AIxEDU 2024, Bolzano, con F. Picasso e H. Ballardini"}
+  type: paper
+  slides:
+
+- year: 2024
+  date: {en: 31 October, it: 31 ottobre}
+  title: "Le tecnologie di intelligenza artificiale per l'educazione"
+  venue: {en: "Seminar, University of Padova, FISPPA", it: "Seminario, Università di Padova, FISPPA"}
+  type: invited
+  slides:
+
+- year: 2024
+  date: {en: 11 July, it: 11 luglio}
+  title: "AI and Assessment in Higher Education: a perspective and some studies"
+  venue: {en: "CIHE Pedagogic Research Conference, Anglia Ruskin University, Cambridge", it: "CIHE Pedagogic Research Conference, Anglia Ruskin University, Cambridge"}
+  type: invited
+  slides:

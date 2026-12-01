@@ -1,0 +1,62 @@
+# TESTI DELLA PAGINA PROFILO
+# Ogni testo ha la versione inglese (en) e italiana (it).
+
+title:
+  en: Daniele Agostini, research on AI, assessment and feedback
+  it: Daniele Agostini, ricerca su IA, valutazione e feedback
+description:
+  en: "Daniele Agostini, University of Trento: research on artificial intelligence, assessment, formative feedback and collaborative learning."
+  it: "Daniele Agostini, Università di Trento: ricerca su intelligenza artificiale, valutazione, feedback formativo e apprendimento collaborativo."
+
+role:
+  en: Tenure-track researcher in Experimental Pedagogy<br>Department of Psychology and Cognitive Science, University of Trento
+  it: Ricercatore tenure-track in Pedagogia sperimentale<br>Dipartimento di Psicologia e Scienze Cognitive, Università di Trento
+claim:
+  en: I study how learning and assessment change when students and teachers work with artificial intelligence.
+  it: Studio come cambiano l'apprendimento e la valutazione quando studenti e docenti lavorano con l'intelligenza artificiale.
+
+research_intro:
+  en: Three questions drive my work. Each has a published study to start from.
+  it: Tre domande guidano il mio lavoro. Ognuna ha uno studio pubblicato da cui partire.
+research:
+  - icon: chat
+    title: {en: AI inside the group, it: L'IA dentro il gruppo}
+    text:
+      en: What happens when a language model joins a group designing a lesson? I look at how pre-service and in-service teachers discuss its contributions, take them up or set them aside, and what changes in creativity and in the quality of their design choices.
+      it: Cosa succede quando un modello linguistico entra in un gruppo che progetta una lezione? Osservo come futuri insegnanti e docenti discutono i suoi contributi, li accolgono o li scartano, e cosa cambia nella creatività e nella qualità delle scelte didattiche.
+    link: https://doi.org/10.3389/feduc.2026.1751618
+    link_text: {en: "Read 'When ChatGPT joins the team'", it: "Leggi «When ChatGPT joins the team»"}
+  - icon: rubric
+    title: {en: Assessment and feedback with LLMs, it: Valutazione e feedback con gli LLM}
+    text:
+      en: I compare grades and feedback from teachers and language models on authentic tasks, using rubrics and exemplars. I care about the validity of scores criterion by criterion, and about how students use feedback to revise their work.
+      it: Confronto valutazioni e feedback di docenti e modelli linguistici su compiti autentici, con rubriche ed exemplar. Mi interessano la validità dei punteggi criterio per criterio e l'uso che gli studenti fanno del feedback per rivedere il proprio lavoro.
+    link: https://doi.org/10.1080/02602938.2026.2697962
+    link_text: {en: Read the AEHE study, it: Leggi lo studio su AEHE}
+  - icon: temple
+    title: {en: Heritage and immersive environments, it: Patrimonio e ambienti immersivi}
+    text:
+      en: From augmented reality in historic gardens to conversational avatars in museums and virtual reality for soft skills, I design experiences where learners explore a place and question its sources.
+      it: Dalla realtà aumentata nei giardini storici agli avatar conversazionali nei musei, fino alla realtà virtuale per le soft skills, progetto esperienze in cui chi apprende esplora un luogo e interroga le sue fonti.
+    link: https://doi.org/10.1080/10494820.2025.2450634
+    link_text: {en: Read the virtual reality review, it: Leggi la review sulla realtà virtuale}
+
+talks_intro:
+  en: A selection from the last two years. The full list is in the CV.
+  it: Una selezione degli interventi degli ultimi due anni. L'elenco completo è nel CV.
+
+bio:
+  en:
+    - I teach educational technology and human-computer interaction at the University of Trento and also teach at the Free University of Bozen-Bolzano. With FormID, the university's Teaching and Learning Centre, I train and support academics in designing activities, assessment and feedback.
+    - Before academia I taught in primary school, and many of my research questions come from there. I studied Primary Education at Padova and in 2019 completed a joint PhD between Padova and Lille on heritage education with mixed reality.
+  it:
+    - Insegno tecnologie educative e interazione persona-macchina all'Università di Trento e collaboro con la Libera Università di Bolzano. Con FormID, il Teaching and Learning Center di Ateneo, formo e accompagno i docenti universitari nella progettazione di attività, prove di valutazione e feedback.
+    - Prima dell'università ho insegnato nella scuola primaria, e molte mie domande di ricerca vengono da lì. Mi sono laureato in Scienze della formazione primaria a Padova e nel 2019 ho concluso un dottorato in cotutela fra Padova e Lille sull'educazione al patrimonio con la realtà mista.
+
+lab_teaser:
+  en: "My prototype lab: AI tools for teaching and assessment, built to answer research questions and meant to be tried first-hand. The first build is a test bench to find out which language model grades best with rubrics and exemplars."
+  it: "Il mio laboratorio di prototipi: strumenti di IA per insegnare e valutare, costruiti per rispondere a domande di ricerca e da provare in prima persona. Il primo cantiere è un banco di prova per capire quale modello linguistico valuta meglio con rubriche ed exemplar."
+
+address:
+  en: Department of Psychology and Cognitive Science, University of Trento<br>Palazzo Fedrigotti, corso Bettini 31, 38068 Rovereto, Italy
+  it: Dipartimento di Psicologia e Scienze Cognitive, Università di Trento<br>Palazzo Fedrigotti, corso Bettini 31, 38068 Rovereto

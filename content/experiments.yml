@@ -1,0 +1,50 @@
+# ESPERIMENTI (pagina RivenLabs)
+# stage: 1 idea, 2 prototipo, 3 pilota, 4 disponibile o realizzato
+# icon: bars, robot, bust, pencil, chat, rubric, temple
+# links: elenco di link; se url è vuoto il testo compare senza link
+
+- icon: bars
+  stage: 2
+  status: {en: prototype, it: prototipo}
+  title: {en: "Which LLM grades best?", it: "Quale LLM valuta meglio?"}
+  text:
+    en: A test bench comparing language models, including open models running locally, as they assess student work with rubrics and exemplars. The comparison runs criterion by criterion, to show where a model can be trusted and where it cannot.
+    it: Un banco di prova che mette a confronto modelli linguistici, anche aperti ed eseguiti in locale, mentre valutano elaborati di studenti con rubriche ed exemplar. Il confronto avviene criterio per criterio, per capire dove un modello è affidabile e dove no.
+  links:
+    - text: {en: "The protocol, WAILS 2026", it: "Il protocollo, WAILS 2026"}
+      url:
+    - text: {en: The study on LLM feedback, it: Lo studio sul feedback degli LLM}
+      url: https://doi.org/10.48550/arXiv.2602.02519
+
+- icon: robot
+  stage: 2
+  status: {en: prototype, it: prototipo}
+  title: {en: AI as a classmate, it: AI as a classmate}
+  text:
+    en: A small desktop robot with an expressive screen that joins group work and speaks only when asked. It lets us study what changes in a discussion when the AI is a classmate sitting in the room.
+    it: Un piccolo robot da tavolo con uno schermo espressivo, che partecipa al lavoro di gruppo e interviene solo quando viene interpellato. Serve a studiare cosa cambia nella discussione quando l'IA è un compagno presente nella stanza.
+  links:
+    - text: {en: The study it builds on, it: Lo studio da cui parte}
+      url: https://doi.org/10.3389/feduc.2026.1751618
+
+- icon: bust
+  stage: 4
+  status: {en: done, it: realizzato}
+  title: {en: Avatars that tell heritage stories, it: Avatar che raccontano il patrimonio}
+  text:
+    en: Animated, conversational historical figures built on museum sources in the European project ARACNE, including Konstantin Zanis for the State Silk Museum in Tbilisi.
+    it: Personaggi storici animati e conversazionali, costruiti sulle fonti dei musei nel progetto europeo ARACNE. Tra questi Konstantin Zanis per lo State Silk Museum di Tbilisi.
+  links:
+    - text: {en: The ARACNE project, it: Il progetto ARACNE}
+      url: https://doi.org/10.3030/101095188
+
+- icon: pencil
+  stage: 4
+  status: {en: available, it: disponibile}
+  title: {en: "Which feedback helps revision?", it: "Quale feedback aiuta a rivedere?"}
+  text:
+    en: A short exercise on feedback quality, using the same criterion-based logic as the benchmark. Try it below.
+    it: Un esercizio breve sulla qualità del feedback, con la stessa logica a criteri del benchmark. Si prova qui sotto.
+  links:
+    - text: {en: Try the exercise, it: Prova l'esercizio}
+      url: "#demo"

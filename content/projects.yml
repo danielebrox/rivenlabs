@@ -1,0 +1,46 @@
+# PROGETTI (pagina profilo)
+# link e link_text sono facoltativi.
+
+- when: {en: since 2022, it: dal 2022}
+  name: EDVANCE Digital Education Hub
+  text:
+    en: Project leader for the University of Trento in Italy's national hub for digital education and MOOCs.
+    it: Project leader per l'Università di Trento nell'hub nazionale per l'educazione digitale e i MOOC.
+  link: https://www.edvance.it/edvance/app/
+  link_text: {en: Course catalogue, it: Catalogo dei corsi}
+
+- when: 2022-2025
+  name: FLeD, Erasmus+
+  text:
+    en: Learning Design for Flexible Education. Research on flexible and flipped learning, the FLeD learning design tool (Best Demonstration Award at EC-TEL 2024) and a MOOC on flexible learning design.
+    it: Learning Design for Flexible Education. Ricerca sull'apprendimento flessibile e flipped, lo strumento di progettazione FLeD (Best Demonstration Award a EC-TEL 2024) e un MOOC sulla progettazione flessibile.
+  link: https://doi.org/10.1007/978-3-031-72312-4_29
+  link_text: {en: The FLeD tool paper, it: L'articolo sullo strumento FLeD}
+
+- when: 2023-2026
+  name: ARACNE, Horizon Europe
+  text:
+    en: With CREA and museum partners I developed animated, conversational avatars of historical figures, including Konstantin Zanis for the State Silk Museum in Tbilisi.
+    it: Con CREA e i partner museali ho sviluppato avatar animati e conversazionali di personaggi storici, tra cui Konstantin Zanis per lo State Silk Museum di Tbilisi.
+  link: https://doi.org/10.3030/101095188
+  link_text: {en: CORDIS page, it: Scheda CORDIS}
+
+- when: {en: since 2024, it: dal 2024}
+  name: eXcape, Erasmus+
+  text:
+    en: Virtual reality and escape rooms to train transversal skills in vocational education.
+    it: Realtà virtuale ed escape room per allenare competenze trasversali nella formazione professionale.
+  link: https://doi.org/10.1080/10494820.2025.2450634
+  link_text: {en: The project review, it: La review del progetto}
+
+- when: 2023-2025
+  name: HackaPrompt
+  text:
+    en: With Universität Innsbruck, funded by Euregio. Platform and research design on using LLMs to learn programming and algorithms.
+    it: Con l'Universität Innsbruck, su fondi Euregio. Piattaforma e disegno di ricerca sull'uso degli LLM per imparare programmazione e algoritmi.
+
+- when: {en: ongoing, it: in corso}
+  name: ECIU University
+  text:
+    en: Member of the CLARINET task force on AI in education and contact person for the work package on student guidance.
+    it: Membro della task force CLARINET su IA ed educazione e referente per il work package sull'orientamento degli studenti.

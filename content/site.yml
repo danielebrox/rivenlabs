@@ -1,0 +1,15 @@
+# Impostazioni generali dei due siti.
+# Gli indirizzi servono per i link fra profilo e laboratorio.
+profile_url: https://danieleagostini.rivenlabs.ai/
+lab_url: https://rivenlabs.ai/
+
+# File opzionali: se il file non c'è, la parte corrispondente non compare.
+photo: assets/daniele.jpg
+cv_file: assets/Daniele_Agostini_CV.pdf
+cv_text:
+  en: Full version updated November 2026, covering research, teaching, projects, talks and roles. PDF in Italian.
+  it: Versione completa aggiornata a novembre 2026, con ricerca, didattica, progetti, interventi e incarichi. PDF in italiano.
+
+orcid: https://orcid.org/0000-0002-9919-5391
+email: daniele.agostini@unitn.it
+github: https://github.com/danielebrox
