@@ -30,3 +30,8 @@ person:
   knows_about:
     en: [artificial intelligence in education, generative AI in higher education, assessment, formative feedback, collaborative learning, learning design, educational technology, academic development, heritage education, augmented and mixed reality]
     it: [intelligenza artificiale in educazione, IA generativa nell'università, valutazione, feedback formativo, apprendimento collaborativo, progettazione didattica, tecnologie educative, formazione dei docenti universitari, educazione al patrimonio, realtà aumentata e mista]
+
+# Codici di verifica di Google Search Console (meta tag nella home). Non cancellarli:
+# se spariscono, Google considera la proprietà non più verificata.
+google_site_verification:
+  - BMpHsg8edxu5Yp83qX7SpAUXtlZvwokg3lG6r59tTBs

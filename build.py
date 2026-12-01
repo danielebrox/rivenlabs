@@ -156,6 +156,7 @@ def head(c, title, desc, base_url, kind='profile'):
     return (f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width, initial-scale=1"><title>{E(title)}</title>'
             f'<meta name="description" content="{E(desc)}"><meta name="author" content="Daniele Agostini">'
+            + ''.join(f'<meta name="google-site-verification" content="{E(v)}">' for v in C['site'].get('google_site_verification') or []) +
             f'<link rel="canonical" href="{url}">{alt}'
             f'<meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}">'
             f'<meta property="og:url" content="{url}"><meta property="og:image" content="{img}">'
