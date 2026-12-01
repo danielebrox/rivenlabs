@@ -1,0 +1,108 @@
+# FORMAZIONE DEI DOCENTI (pagina profilo, dopo "Teaching and background")
+# Due gruppi: docenti universitari e insegnanti di scuola.
+# Per aggiungere una voce, copia un blocco che inizia con "- when:" e mettilo in cima al gruppo.
+# Campi di ogni voce:
+#   when   anno o periodo
+#   where  ente o ateneo, in inglese e in italiano
+#   what   cosa hai fatto, in inglese e in italiano
+# "also" (facoltativo) elenca altri enti in una riga sotto il gruppo.
+
+title: {en: Training for teachers, it: Formazione dei docenti}
+intro:
+  en: Alongside research I train teachers. With academics I work on course design, assessment and feedback, and on how to use generative AI in teaching. With school teachers I work on digital tools, AI and inclusive design in the classroom. Sessions are hands-on and built on examples from the research literature.
+  it: Accanto alla ricerca mi occupo di formazione. Con i docenti universitari lavoro sulla progettazione degli insegnamenti, sulla valutazione e sul feedback, e sull'uso dell'IA generativa nella didattica. Con gli insegnanti di scuola lavoro su strumenti digitali, IA e progettazione inclusiva in classe. Gli incontri sono pratici e partono da esempi tratti dalla letteratura scientifica.
+topics:
+  - {en: generative AI in teaching, it: IA generativa nella didattica}
+  - {en: assessment and rubrics, it: valutazione e rubriche}
+  - {en: formative feedback, it: feedback formativo}
+  - {en: course design and learning outcomes, it: progettazione e risultati di apprendimento}
+  - {en: active and cooperative learning, it: apprendimento attivo e cooperativo}
+  - {en: Universal Design for Learning, it: Universal Design for Learning}
+  - {en: augmented and mixed reality, it: realtà aumentata e mista}
+
+groups:
+  - icon: cap
+    title: {en: Academics and university tutors, it: Docenti e tutor universitari}
+    items:
+      - when: 2023-2026
+        where: {en: "FormID, University of Trento", it: "FormID, Università di Trento"}
+        what:
+          en: Webinars for the university's teaching staff on generative AI, assessment and feedback, the UniTrento and Anglia Ruskin webinar 'AI as a classmate', and the residential programme for newly appointed academics.
+          it: Webinar per i docenti dell'Ateneo su IA generativa, valutazione e feedback, il webinar UniTrento e Anglia Ruskin «AI as a classmate» e il percorso residenziale per i docenti neoassunti.
+      - when: "2024, 2026"
+        where: {en: "University of Brescia and ASDUNI", it: "Università di Brescia e ASDUNI"}
+        what:
+          en: Three days in the advanced programme on AI in 2026, covering thinking and active learning, AI tutors and dialogues, and assessment with rubrics and feedback. In 2024, a day on defining intended learning outcomes.
+          it: Tre giornate nel percorso avanzato sull'IA nel 2026, su forme di pensiero e apprendimento attivo, tutor e dialoghi con l'IA, valutazione con rubriche e feedback. Nel 2024 una giornata sulla definizione dei risultati di apprendimento attesi.
+      - when: 2024-2026
+        where: {en: "TaLC, University of Verona", it: "TaLC, Università di Verona"}
+        what:
+          en: Sessions on generative AI for assessment and for lecturing, on interaction and engagement in class and online, and an asynchronous video module on course design with generative AI.
+          it: Incontri sull'IA generativa per la valutazione e per la conduzione della lezione, sull'interazione e il coinvolgimento in aula e online, e un modulo video asincrono sulla progettazione didattica con l'IA generativa.
+      - when: "2024, 2026"
+        where: {en: "University of Ferrara", it: "Università di Ferrara"}
+        what:
+          en: Modules in 2PIU_UniFE, the university's preparation programme for teaching in higher education, including its advanced level.
+          it: Moduli nel percorso di preparazione all'insegnamento universitario 2PIU_UniFE, compreso il livello avanzato.
+      - when: 2024-2025
+        where: {en: "University of Pisa", it: "Università di Pisa"}
+        what:
+          en: "Course design and teaching skills in 'Insegnare a insegnare', the programme for academics (6th and 7th editions)."
+          it: "Progettazione didattica e competenze per l'insegnamento in «Insegnare a insegnare», il percorso per i docenti dell'Ateneo (VI e VII edizione)."
+      - when: 2025
+        where: {en: "West University of Timișoara", it: "West University of Timișoara"}
+        what:
+          en: Invited speaker at the opening TalkEdUVT webinar, for academics and academic developers of the UNITA alliance.
+          it: Relatore invitato nel webinar inaugurale TalkEdUVT, per docenti e academic developer delle università del consorzio UNITA.
+      - when: 2023-2024
+        where: {en: "ASDUNI Summer School, Bari", it: "Summer School ASDUNI, Bari"}
+        what:
+          en: Talks on language models for sustainable, formative and summative assessment, and a World Café on teachers' digital competences.
+          it: Relazioni sui modelli linguistici per una valutazione sostenibile, formativa e sommativa, e un World Café sulle competenze digitali del docente.
+      - when: 2023-2025
+        where: {en: "FormID, University of Trento", it: "FormID, Università di Trento"}
+        what:
+          en: Training for university tutors on active, cooperative, problem-based and project-based learning.
+          it: Formazione dei tutor universitari su apprendimento attivo, cooperativo, per problemi e per progetti.
+    also:
+      en: "Also for the universities of Genoa, Pavia, Padua (Agripolis) and Camerino, and Universitas Mercatorum."
+      it: "Anche per le università di Genova, Pavia, Padova (Agripolis), Camerino e per Universitas Mercatorum."
+
+  - icon: board
+    title: {en: School teachers, it: Insegnanti di scuola}
+    items:
+      - when: 2026
+        where: {en: "FISM Pordenone", it: "FISM Pordenone"}
+        what:
+          en: Seminar on tools, stance and criteria for using AI in early childhood education.
+          it: Seminario su strumenti, posture e criteri per usare l'IA nel lavoro educativo della scuola dell'infanzia.
+      - when: 2024-2025
+        where: {en: "Istituto Comprensivo Riva 2", it: "Istituto Comprensivo Riva 2"}
+        what:
+          en: A four-meeting course on educational technology, AI, Universal Design for Learning, personalisation, assessment and feedback.
+          it: Percorso in quattro incontri su tecnologie educative, IA, Universal Design for Learning, personalizzazione, valutazione e feedback.
+      - when: 2024
+        where: {en: "Istituto Comprensivo di Lavis", it: "Istituto Comprensivo di Lavis"}
+        what:
+          en: External expert for the teachers' community of practice in the PNRR project 'Digitalmente', and a blended course on UDL and learning environments.
+          it: Esperto esterno per la comunità di pratiche dei docenti nel progetto PNRR «Digitalmente» e un percorso blended su UDL e ambienti di apprendimento.
+      - when: 2023-2024
+        where: {en: "IPRASE, IRASE and schools in Trentino", it: "IPRASE, IRASE e scuole del Trentino"}
+        what:
+          en: Talks and hands-on sessions on AI and digital tools in school, at IPRASE in Rovereto with Alberto Montresor, at IRASE in Trento and at the Istituto Comprensivo di Brentonico.
+          it: Interventi e attività pratiche su IA e strumenti digitali a scuola, a IPRASE di Rovereto con Alberto Montresor, a IRASE di Trento e all'Istituto Comprensivo di Brentonico.
+      - when: 2023-2024
+        where: {en: "Collegio Don Bosco, Pordenone", it: "Collegio Don Bosco, Pordenone"}
+        what:
+          en: Training for the school's teachers on AI in education, and a public talk on the future of education for the school's centenary.
+          it: Formazione degli insegnanti della scuola sull'IA nell'educazione e una conferenza sul futuro dell'educazione per il centenario del Collegio.
+      - when: 2019-2020
+        where: {en: "Ponti Digitali, University of Padua", it: "Ponti Digitali, Università di Padova"}
+        what:
+          en: Blended courses on augmented and mixed reality for about 80 teachers in five schools in different regions of Italy, with the design of augmented learning units and support during classroom trials.
+          it: Percorsi blended sulla realtà aumentata e mista per circa 80 insegnanti di cinque istituti in diverse regioni, con la progettazione di unità di apprendimento aumentate e l'accompagnamento alla sperimentazione in classe.
+      - when: 2018-2022
+        where: {en: "Istituto Comprensivo Falcone-Borsellino, Bardolino and Lazise", it: "Istituto Comprensivo Falcone-Borsellino, Bardolino e Lazise"}
+        what:
+          en: As a primary teacher and the school's digital lead, training for colleagues on digital tools, continued during the pandemic.
+          it: Da insegnante di scuola primaria e animatore digitale, formazione dei colleghi sugli strumenti digitali, proseguita durante la pandemia.

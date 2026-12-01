@@ -13,3 +13,20 @@ cv_text:
 orcid: https://orcid.org/0000-0002-9919-5391
 email: daniele.agostini@unitn.it
 github: https://github.com/danielebrox
+
+# Dati per i motori di ricerca e i modelli linguistici (schema.org Person).
+# Non compaiono nella pagina: servono a dire chi sei in modo strutturato.
+person:
+  given_name: Daniele
+  family_name: Agostini
+  job_title: {en: Tenure-track researcher in Experimental Pedagogy, it: Ricercatore tenure-track in Pedagogia sperimentale}
+  works_for:
+    - {name: {en: University of Trento, it: Università di Trento}, url: https://www.unitn.it/}
+  affiliations:
+    - {name: {en: Free University of Bozen-Bolzano, it: Libera Università di Bolzano}, url: https://www.unibz.it/}
+  alumni_of:
+    - {name: {en: University of Padua, it: Università di Padova}, url: https://www.unipd.it/}
+    - {name: Université de Lille, url: https://www.univ-lille.fr/}
+  knows_about:
+    en: [artificial intelligence in education, generative AI in higher education, assessment, formative feedback, collaborative learning, learning design, educational technology, academic development, heritage education, augmented and mixed reality]
+    it: [intelligenza artificiale in educazione, IA generativa nell'università, valutazione, feedback formativo, apprendimento collaborativo, progettazione didattica, tecnologie educative, formazione dei docenti universitari, educazione al patrimonio, realtà aumentata e mista]

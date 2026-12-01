@@ -15,7 +15,8 @@ import yaml
 
 HERE = Path(__file__).parent
 C = {n: yaml.safe_load((HERE / 'content' / f'{n}.yml').read_text(encoding='utf-8'))
-     for n in ['site', 'profile', 'lab', 'talks', 'publications', 'projects', 'experiments']}
+     for n in ['site', 'profile', 'lab', 'talks', 'publications', 'projects', 'experiments', 'training']}
+TODAY = __import__('datetime').date.today().isoformat()
 LANGS = ['en', 'it']
 E = lambda s: html.escape(str(s), quote=True)
 
@@ -35,7 +36,7 @@ def tr(x, lang):
 # ---------- etichette dell'interfaccia ----------
 UI = {
  'en': dict(skip='Skip to content', nav='Main', research='Research', projects='Projects', talks='Talks',
-            publications='Publications', cv='CV', other='Italiano', b_talks='Talks and slides', b_cv='Download CV',
+            publications='Publications', training='Training', cv='CV', other='Italiano', b_talks='Talks and slides', b_cv='Download CV',
             scene='Enter RivenLabs', photo='photo coming', talks_h='Talks and slides', pubs_h='Selected publications',
             more='All publications on ORCID', cv_h='Curriculum vitae', bio_h='Teaching and background',
             lab_b='Enter RivenLabs', slides='Slides', slides_todo='slides to link', upcoming='upcoming',
@@ -43,7 +44,7 @@ UI = {
             experiments='Experiments', tryit='Try it', profile='Daniele Agostini', steps=['idea', 'prototype', 'pilot', 'available'],
             status='Status', comment='Comment', yes='yes', partly='partly', no='no', back='Daniele’s profile'),
  'it': dict(skip='Vai al contenuto', nav='Navigazione', research='Ricerca', projects='Progetti', talks='Interventi',
-            publications='Pubblicazioni', cv='CV', other='English', b_talks='Interventi e slide', b_cv='Scarica il CV',
+            publications='Pubblicazioni', training='Formazione', cv='CV', other='English', b_talks='Interventi e slide', b_cv='Scarica il CV',
             scene='Entra in RivenLabs', photo='foto in arrivo', talks_h='Interventi e slide', pubs_h='Pubblicazioni selezionate',
             more='Tutte le pubblicazioni su ORCID', cv_h='Curriculum vitae', bio_h='Didattica e percorso',
             lab_b='Entra in RivenLabs', slides='Slide', slides_todo='slide da collegare', upcoming='in arrivo',
@@ -70,6 +71,10 @@ ICONS = {
            "...YYYY.....", "..YYYY......", ".WWYY.......", ".WWW........", "KK..........", "............"],
 'scroll': [".PPPPPPPPP..", "PwwwwwwwwwP.", ".PwSSSSSSwP.", ".PwwwwwwwwP.", ".PwSSSSSwwP.", ".PwwwwwwwwP.",
            ".PwSSSSSSwP.", ".PwwwwwwwwP.", ".PwSSSwwwwP.", ".PwwwwwwwwwP", "..PPPPPPPPP.", "............"],
+'cap': ["............", ".....PP.....", "...PPPPPP...", ".PPPPPPPPPP.", "PPPPPPPPPPPP", ".PPPPPPPPPPF",
+        "...PPPPPP..F", "...PPPPPP..F", "...PPPPPP.FF", "....PPPP..FF", "............", "............"],
+'board': ["............", "NNNNNNNNNNNN", "NTTTTTTTTTTN", "NTwwwTTTTTTN", "NTTTTTwwwTTN", "NTwwwwTTTTTN",
+          "NTTTTTTTwwTN", "NTTTTTTTTTTN", "NNNNNNNNNNNN", "..N......N..", ".N........N.", "............"],
 'face': ["..HHHHHHHH..", ".HHHHHHHHHH.", ".HFFFFFFFFH.", ".FFkFFFFkFF.", ".FFFFFFFFFF.", ".FFFFNNFFFF.",
          ".FFkFFFFkFF.", "..FFkkkkFF..", "...FFFFFF...", "....FFFF....", "............", "............"],
 }
@@ -110,14 +115,55 @@ class Ctx:
             return self.root + 'lab/' + f
         return self.root + '../' + f
 
-def head(c, title, desc, base_url):
+def strip_tags(x): return re.sub(r'<[^>]+>', ' ', re.sub(r'<br\s*/?>', ', ', str(x))).replace('  ', ' ').strip()
+
+def page_url(base_url, lang): return base_url + ('' if lang == 'en' else 'it/')
+
+def jsonld(data):
+    """Dati strutturati schema.org, leggibili da motori di ricerca e modelli linguistici."""
+    return ('<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+            + '</script>')
+
+def org(o, L): return {'@type': 'CollegeOrUniversity', 'name': tr(o['name'], L), 'url': o['url']}
+
+def person(L):
+    s, p = C['site'], C['site']['person']
+    return {'@type': 'Person', '@id': s['profile_url'] + '#person', 'name': f'{p["given_name"]} {p["family_name"]}',
+            'givenName': p['given_name'], 'familyName': p['family_name'], 'url': s['profile_url'],
+            'jobTitle': tr(p['job_title'], L), 'worksFor': [org(o, L) for o in p['works_for']],
+            'affiliation': [org(o, L) for o in p['works_for'] + p.get('affiliations', [])],
+            'alumniOf': [org(o, L) for o in p.get('alumni_of', [])], 'knowsAbout': p['knows_about'][L],
+            'email': 'mailto:' + s['email'], 'sameAs': [s['orcid'], s['github']],
+            'identifier': {'@type': 'PropertyValue', 'propertyID': 'ORCID', 'value': s['orcid'].rsplit('/', 1)[-1]}}
+
+def head(c, title, desc, base_url, kind='profile'):
+    url = page_url(base_url, c.lang)
     alt = (f'<link rel="alternate" hreflang="en-GB" href="{base_url}"><link rel="alternate" hreflang="it" href="{base_url}it/">'
            f'<link rel="alternate" hreflang="x-default" href="{base_url}">')
-    return (f'<!doctype html><html lang="{"en-GB" if c.lang == "en" else "it"}"><head><meta charset="utf-8">'
+    loc, other = ('en_GB', 'it_IT') if c.lang == 'en' else ('it_IT', 'en_GB')
+    img = base_url + 'assets/rivenlabs-scene.jpg'
+    if exists(C['site']['photo']) and kind == 'profile':
+        img = base_url + C['site']['photo']
+    lang = 'en-GB' if c.lang == 'en' else 'it'
+    if kind == 'profile':
+        data = {'@context': 'https://schema.org', '@type': 'ProfilePage', '@id': url, 'url': url, 'name': title,
+                'description': desc, 'inLanguage': lang, 'dateModified': TODAY, 'mainEntity': person(c.lang)}
+        og_type = '<meta property="og:type" content="profile"><meta property="profile:first_name" content="Daniele"><meta property="profile:last_name" content="Agostini">'
+    else:
+        data = {'@context': 'https://schema.org', '@type': 'WebSite', '@id': url, 'url': url, 'name': 'RivenLabs',
+                'description': desc, 'inLanguage': lang, 'creator': person(c.lang), 'publisher': {'@id': C['site']['profile_url'] + '#person'}}
+        og_type = '<meta property="og:type" content="website">'
+    return (f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width, initial-scale=1"><title>{E(title)}</title>'
-            f'<meta name="description" content="{E(desc)}"><meta property="og:title" content="{E(title)}">'
-            f'<meta property="og:description" content="{E(desc)}"><meta property="og:image" content="{base_url}assets/rivenlabs-scene.jpg">'
-            f'{alt}<link rel="icon" href="{c.root}assets/rivenlabs-mark.png"><link rel="stylesheet" href="{c.root}assets/style.css"></head>')
+            f'<meta name="description" content="{E(desc)}"><meta name="author" content="Daniele Agostini">'
+            f'<link rel="canonical" href="{url}">{alt}'
+            f'<meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}">'
+            f'<meta property="og:url" content="{url}"><meta property="og:image" content="{img}">'
+            f'<meta property="og:site_name" content="{"Daniele Agostini" if kind == "profile" else "RivenLabs"}">'
+            f'<meta property="og:locale" content="{loc}"><meta property="og:locale:alternate" content="{other}">{og_type}'
+            f'<meta name="twitter:card" content="summary">'
+            f'<link rel="icon" href="{c.root}assets/rivenlabs-mark.png"><link rel="stylesheet" href="{c.root}assets/style.css">'
+            f'{jsonld(data)}</head>')
 
 def footer(c, address):
     s = C['site']
@@ -132,6 +178,7 @@ def profile_page(c):
     has_cv = exists(S['cv_file']) or c.preview
     nav = [('research', u['research']), ('projects', u['projects']), ('talks', u['talks']), ('publications', u['publications'])]
     if has_cv: nav.append(('cv', u['cv']))
+    nav.append(('training', u['training']))
     out = [head(c, tr(P['title'], L), tr(P['description'], L), S['profile_url']), '<body class="home">',
            f'<a class="skip" href="#main">{u["skip"]}</a><header class="top"><div class="wrap">'
            f'<a class="brand" href="{c.root}{"" if L == "en" else "it/"}index.html">{icon("face")}Daniele Agostini</a>'
@@ -186,16 +233,80 @@ def profile_page(c):
                    f'<a class="btn" href="{c.root}{S["cv_file"]}">{u["b_cv"]}</a></div></section>')
     out.append(f'<section class="band bio" id="teaching"><div class="wrap"><h2>{u["bio_h"]}</h2><div class="cols">'
                + ''.join(f'<p>{typo(p)}</p>' for p in P['bio'][L]) + '</div></div></section>')
+    out.append(training_section(c))
     out.append(f'<section class="band labteaser"><div class="wrap"><img class="mark" src="{c.root}assets/rivenlabs-mark.png" alt="RivenLabs" width="330" height="161">'
                f'<div><h2>RivenLabs</h2><p>{tr(P["lab_teaser"], L)}</p><div class="actions"><a class="btn" href="{c.cross("lab")}">{u["lab_b"]}</a></div></div></div></section>')
     out.append('</main>' + footer(c, tr(P['address'], L)) + '</body></html>')
     return ''.join(out)
 
+def training_section(c):
+    L, T = c.lang, C['training']
+    out = [f'<section class="band training" id="training"><div class="wrap"><h2>{tr(T["title"], L)}</h2><p class="lead">{tr(T["intro"], L)}</p>'
+           '<ul class="topics">' + ''.join(f'<li class="chip">{tr(t, L)}</li>' for t in T['topics']) + '</ul><div class="groups">']
+    for g in T['groups']:
+        out.append(f'<div class="group"><div class="gh">{icon(g["icon"])}<h3>{tr(g["title"], L)}</h3></div><ul class="tl">')
+        for it in g['items']:
+            out.append(f'<li><span class="when">{tr(it["when"], L)}</span><div><h4>{tr(it["where"], L)}</h4><p>{tr(it["what"], L)}</p></div></li>')
+        out.append('</ul>' + (f'<p class="also">{tr(g["also"], L)}</p>' if g.get('also') else '') + '</div>')
+    out.append('</div></div></section>')
+    return ''.join(out)
+
+# ---------- testo per i modelli linguistici (llms.txt) ----------
+def llms_profile():
+    L, P, S, T = 'en', C['profile'], C['site'], C['training']
+    t = lambda x: strip_tags(tr(x, L))
+    o = ['# Daniele Agostini', '', f'> {t(P["description"])}', '', t(P['role']) + '.', '', t(P['claim']), '',
+         f'Profile in English: {S["profile_url"]}', f'Profile in Italian: {S["profile_url"]}it/', '', '## Research', '']
+    o += [f'- **{t(r["title"])}**: {t(r["text"])} [{t(r["link_text"])}]({r["link"]})' for r in P['research']]
+    o += ['', '## Projects', '']
+    o += [f'- **{t(p["name"])}** ({t(p["when"])}): {t(p["text"])}' + (f' {p["link"]}' if p.get('link') else '') for p in C['projects']]
+    o += ['', f'## {t(T["title"])}', '', t(T['intro']), '', 'Topics: ' + ', '.join(t(x) for x in T['topics']) + '.']
+    for g in T['groups']:
+        o += ['', f'### {t(g["title"])}', '']
+        o += [f'- {t(i["when"])}, {t(i["where"])}: {t(i["what"])}' for i in g['items']]
+        if g.get('also'): o += ['', t(g['also'])]
+    o += ['', '## Selected publications', '']
+    o += [f'- [{t(p["title"])}]({p["url"]}). {t(p["authors"])} ({p["year"]}). {t(p["venue"])}.' for p in C['publications']]
+    o += [f'- All publications: {S["orcid"]}', '', '## Recent talks', '']
+    o += [f'- {t(x["date"])} {x["year"]}: "{t(x["title"])}", {t(x["venue"])}' + (f'. Slides: {x["slides"]}' if x.get('slides') else '') for x in C['talks']]
+    o += ['', '## Teaching and background', ''] + [typo(p) + '\n' for p in P['bio']['en']]
+    o += ['## RivenLabs', '', f'- [RivenLabs]({S["lab_url"]}): {t(P["lab_teaser"])}', '', '## Contact', '',
+          f'- Email: {S["email"]}', f'- ORCID: {S["orcid"]}', f'- GitHub: {S["github"]}', f'- Address: {t(P["address"])}', '']
+    return '\n'.join(o)
+
+def llms_lab():
+    L, B, S = 'en', C['lab'], C['site']
+    t = lambda x: strip_tags(tr(x, L))
+    o = ['# RivenLabs', '', f'> {t(B["description"])}', '', t(B['claim']), '',
+         f'Run by Daniele Agostini, University of Trento: {S["profile_url"]}', f'Italian version: {S["lab_url"]}it/', '',
+         '## Experiments', '', t(B['experiments_intro']), '']
+    for x in C['experiments']:
+        links = '; '.join((f'[{t(l["text"])}]({(S["lab_url"] if l["url"].startswith("#") else "") + l["url"]})' if l.get('url') else t(l['text'])) for l in x.get('links', []))
+        o.append(f'- **{t(x["title"])}** (status: {t(x["status"])}): {t(x["text"])}' + (f' {links}' if links else ''))
+    o += ['', '## Contact', '', f'- Email: {S["email"]}', f'- ORCID: {S["orcid"]}', '']
+    return '\n'.join(o)
+
+def crawler_files(site, out):
+    """robots.txt, sitemap.xml e llms.txt nella radice del sito."""
+    base = C['site']['profile_url' if site == 'profile' else 'lab_url']
+    (out / 'robots.txt').write_text(
+        '# Tutti i crawler sono benvenuti: motori di ricerca (Googlebot, Bingbot...)\n'
+        '# e crawler dei modelli linguistici (GPTBot, OAI-SearchBot, ClaudeBot, Claude-SearchBot,\n'
+        '# PerplexityBot, Google-Extended, Applebot-Extended, CCBot...).\n'
+        f'User-agent: *\nAllow: /\n\nSitemap: {base}sitemap.xml\n', encoding='utf-8')
+    urls = [(base, 'en-GB'), (base + 'it/', 'it')]
+    alts = ''.join(f'<xhtml:link rel="alternate" hreflang="{h}" href="{u}"/>' for u, h in urls) + \
+           f'<xhtml:link rel="alternate" hreflang="x-default" href="{base}"/>'
+    (out / 'sitemap.xml').write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+        + ''.join(f'<url><loc>{u}</loc><lastmod>{TODAY}</lastmod>{alts}</url>\n' for u, _ in urls) + '</urlset>\n', encoding='utf-8')
+    (out / 'llms.txt').write_text(llms_profile() if site == 'profile' else llms_lab(), encoding='utf-8')
+
 # ---------- RivenLabs ----------
 def lab_page(c):
     u, L, B, S = c.u, c.lang, C['lab'], C['site']
     D = B['demo']
-    out = [head(c, tr(B['title'], L), tr(B['description'], L), S['lab_url']), '<body class="lab">',
+    out = [head(c, tr(B['title'], L), tr(B['description'], L), S['lab_url'], 'lab'), '<body class="lab">',
            f'<a class="skip" href="#main">{u["skip"]}</a><header class="top"><div class="wrap">'
            f'<a class="brand" href="{c.root}{"" if L == "en" else "it/"}index.html"><img src="{c.root}assets/rivenlabs-mark.png" alt="" width="58" height="28">RivenLabs</a>'
            f'<nav aria-label="{u["nav"]}"><a href="#experiments">{u["experiments"]}</a><a href="#demo">{u["tryit"]}</a>'
@@ -245,6 +356,7 @@ def write_site(site, out, preview):
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(page, encoding='utf-8')
     (out / '.nojekyll').write_text('')
+    crawler_files(site, out)
 
 if __name__ == '__main__':
     a = argparse.ArgumentParser()
