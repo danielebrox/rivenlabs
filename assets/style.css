@@ -53,6 +53,14 @@ nav .lang{border:2px solid #ffffff55;padding:4px 10px;font:400 19px/1.2 var(--pi
 .portrait{width:150px;aspect-ratio:1;background:var(--lagoon-2);position:relative;
   box-shadow:0 -6px 0 0 var(--amber),0 6px 0 0 var(--amber),-6px 0 0 0 var(--amber),6px 0 0 0 var(--amber),10px 10px 0 0 #0006}
 .portrait img{width:100%;height:100%;object-fit:cover}
+/* ritratto: la foto vera compare a tessere sopra la pixel art */
+.portrait.reveal{width:168px;padding:0;border:0;cursor:pointer;font:inherit;color:inherit;display:block}
+.portrait.reveal img{display:block}
+.portrait .tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);pointer-events:none;background-size:0 0;background-repeat:no-repeat}
+.portrait .tiles i{background-image:inherit;background-repeat:no-repeat;background-size:800% 800%;background-position:calc(var(--x)*100%/7) calc(var(--y)*100%/7);
+  opacity:0;transform:scale(.2);transition:opacity .16s steps(3) var(--d),transform .22s steps(4) var(--d)}
+.portrait.reveal:hover .tiles i,.portrait.reveal.on .tiles i,.portrait.reveal:focus-visible .tiles i{opacity:1;transform:none}
+.portrait.reveal:focus-visible{outline:3px solid var(--ink);outline-offset:9px}
 .portrait .ph{display:grid;place-items:center;height:100%;text-align:center;font:400 17px/1.1 var(--pixel);color:#bfe3df;padding:10px}
 .portrait .ph svg{width:70px;height:70px;margin:0 auto 6px}
 .hero h1{font:400 clamp(60px,8vw,104px)/.86 var(--pixel);letter-spacing:.01em}
@@ -207,10 +215,11 @@ body.lab footer{background:#0e0b29}
   body{font-size:16px}
   .who{grid-template-columns:minmax(0,1fr)}
   .portrait{width:120px}
+  .portrait.reveal{width:128px}
   .rows li,.year{grid-template-columns:minmax(0,1fr);gap:6px}
   .strand{grid-template-columns:48px minmax(0,1fr);gap:14px}
   .strand svg,.quest svg{width:48px;height:48px}
   .grid{font-size:14px}.dot+span{display:none}
   .grid th,.grid td{padding:8px 4px}
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+@media (prefers-reduced-motion:reduce){.portrait .tiles i{transform:none;transition:opacity .3s}html{scroll-behavior:auto}.btn{transition:none}}

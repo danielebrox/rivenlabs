@@ -42,7 +42,7 @@ UI = {
             lab_b='Enter RivenLabs', slides='Slides', slides_todo='slides to link', upcoming='upcoming',
             paper='paper', invited='invited', webinar='webinar', symposium='symposium', keynote='keynote',
             experiments='Experiments', tryit='Try it', profile='Daniele Agostini', steps=['idea', 'prototype', 'pilot', 'available'],
-            status='Status', comment='Comment', yes='yes', partly='partly', no='no', back='Daniele’s profile'),
+            status='Status', comment='Comment', yes='yes', partly='partly', no='no', back='Daniele’s profile', photo_alt='Daniele Agostini, pixel-art portrait', photo_toggle='Show the photo of Daniele Agostini'),
  'it': dict(skip='Vai al contenuto', nav='Navigazione', research='Ricerca', projects='Progetti', talks='Interventi',
             publications='Pubblicazioni', training='Formazione', cv='CV', other='English', b_talks='Interventi e slide', b_cv='Scarica il CV',
             scene='Entra in RivenLabs', photo='foto in arrivo', talks_h='Interventi e slide', pubs_h='Pubblicazioni selezionate',
@@ -50,7 +50,7 @@ UI = {
             lab_b='Entra in RivenLabs', slides='Slide', slides_todo='slide da collegare', upcoming='in arrivo',
             paper='paper', invited='su invito', webinar='webinar', symposium='simposio', keynote='keynote',
             experiments='Esperimenti', tryit='Prova', profile='Daniele Agostini', steps=['idea', 'prototipo', 'pilota', 'disponibile'],
-            status='Stato', comment='Commento', yes='sì', partly='in parte', no='no', back='Profilo di Daniele'),
+            status='Stato', comment='Commento', yes='sì', partly='in parte', no='no', back='Profilo di Daniele', photo_alt='Daniele Agostini, ritratto in pixel art', photo_toggle='Mostra la foto di Daniele Agostini'),
 }
 
 # ---------- icone a pixel ----------
@@ -134,7 +134,8 @@ def person(L):
             'affiliation': [org(o, L) for o in p['works_for'] + p.get('affiliations', [])],
             'alumniOf': [org(o, L) for o in p.get('alumni_of', [])], 'knowsAbout': p['knows_about'][L],
             'email': 'mailto:' + s['email'], 'sameAs': [s['orcid'], s['github']],
-            'identifier': {'@type': 'PropertyValue', 'propertyID': 'ORCID', 'value': s['orcid'].rsplit('/', 1)[-1]}}
+            'identifier': {'@type': 'PropertyValue', 'propertyID': 'ORCID', 'value': s['orcid'].rsplit('/', 1)[-1]},
+            **({'image': s['profile_url'] + s['photo']} if s.get('photo') else {})}
 
 def head(c, title, desc, base_url, kind='profile'):
     url = page_url(base_url, c.lang)
@@ -173,6 +174,25 @@ def footer(c, address):
 
 def exists(rel): return (HERE / rel).exists()
 
+# ---------- ritratto: pixel art che si dissolve nella foto ----------
+GRID = 8
+def portrait_html(c):
+    """Ritratto in pixel art; al passaggio del mouse (o al tocco) la foto vera compare tessera dopo tessera."""
+    S, u = C['site'], c.u
+    real = c.root + S['photo']
+    pix = S.get('photo_pixel')
+    if not pix or not exists(pix):
+        return f'<div class="portrait"><img src="{real}" alt="Daniele Agostini" width="504" height="504"></div>'
+    rnd = random.Random(11); n = GRID - 1; tiles = []
+    for y in range(GRID):
+        for x in range(GRID):
+            d = int(rnd.random() * 260 + (abs(x - n / 2) + abs(y - n / 2)) * 22)   # dal centro verso i bordi, con un po' di caso
+            tiles.append(f'<i style="--x:{x};--y:{y};--d:{d}ms"></i>')
+    return (f'<button class="portrait reveal" type="button" aria-pressed="false" aria-label="{u["photo_toggle"]}"">'
+            f'<img src="{c.root}{pix}" alt="{u["photo_alt"]}" width="504" height="504"><span class="tiles" aria-hidden="true" style="background-image:url({real})">{"".join(tiles)}</span></button>'
+            '<script>{const b=document.currentScript.previousElementSibling;b.addEventListener("click",()=>{const on=!b.classList.contains("on");'
+            'b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});b.addEventListener("mouseleave",()=>{b.classList.remove("on");b.setAttribute("aria-pressed","false")})}</script>')
+
 # ---------- profilo ----------
 def profile_page(c):
     u, L, P, S = c.u, c.lang, C['profile'], C['site']
@@ -186,7 +206,7 @@ def profile_page(c):
            f'<nav aria-label="{u["nav"]}">' + ''.join(f'<a href="#{k}">{v}</a>' for k, v in nav) +
            f'<a href="{c.cross("lab")}">RivenLabs</a><a class="lang" href="{c.other_lang()}" hreflang="{"it" if L == "en" else "en-GB"}">{u["other"]}</a></nav></div></header>']
     if exists(S['photo']):
-        portrait = f'<div class="portrait"><img src="{c.root}{S["photo"]}" alt="Daniele Agostini" width="400" height="400"></div>'
+        portrait = portrait_html(c)
     elif c.preview:
         portrait = f'<div class="portrait"><div class="ph">{icon("bust")}{u["photo"]}</div></div>'
     else:

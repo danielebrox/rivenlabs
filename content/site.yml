@@ -5,6 +5,8 @@ lab_url: https://rivenlabs.ai/
 
 # File opzionali: se il file non c'è, la parte corrispondente non compare.
 photo: assets/daniele.jpg
+# Ritratto in pixel art: si vede di default, la foto compare al passaggio del mouse.
+photo_pixel: assets/daniele-pixel.jpg
 cv_file: assets/Daniele_Agostini_CV.pdf
 cv_text:
   en: Full version updated November 2026, covering research, teaching, projects, talks and roles. PDF in Italian.
