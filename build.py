@@ -75,6 +75,12 @@ ICONS = {
         "...PPPPPP..F", "...PPPPPP..F", "...PPPPPP.FF", "....PPPP..FF", "............", "............"],
 'board': ["............", "NNNNNNNNNNNN", "NTTTTTTTTTTN", "NTwwwTTTTTTN", "NTTTTTwwwTTN", "NTwwwwTTTTTN",
           "NTTTTTTTwwTN", "NTTTTTTTTTTN", "NNNNNNNNNNNN", "..N......N..", ".N........N.", "............"],
+'lock': ["....LLLL....", "...L....L...", "...L....L...", "...L....L...", "..AAAAAAAA..", "..AAAAAAAA..",
+         "..AAAkkAAA..", "..AAAkkAAA..", "..AAAAkAAA..", "..AAAAAAAA..", "..AAAAAAAA..", "............"],
+'barrier': ["............", ".k........k.", "AAkkAAkkAAkk", "kAAkkAAkkAAk", "kkAAkkAAkkAA", ".k........k.",
+            ".k........k.", "AAkkAAkkAAkk", "kAAkkAAkkAAk", ".k........k.", ".k........k.", "kkk......kkk"],
+'flag': ["P...........", "PwkwkwkwK...", "PkwkwkwkK...", "PwkwkwkwK...", "PkwkwkwkK...", "P...........",
+         "P...........", "P...........", "P...........", "P...........", "P...........", "PP.........."],
 'face': ["..HHHHHHHH..", ".HHHHHHHHHH.", ".HFFFFFFFFH.", ".FFkFFFFkFF.", ".FFFFFFFFFF.", ".FFFFNNFFFF.",
          ".FFkFFFFkFF.", "..FFkkkkFF..", "...FFFFFF...", "....FFFF....", "............", "............"],
 }
@@ -304,6 +310,13 @@ def llms_lab():
     for x in C['experiments']:
         links = '; '.join((f'[{t(l["text"])}]({(S["lab_url"] if l["url"].startswith("#") else "") + l["url"]})' if l.get('url') else t(l['text'])) for l in x.get('links', []))
         o.append(f'- **{t(x["title"])}** (status: {t(x["status"])}): {t(x["text"])}' + (f' {links}' if links else ''))
+    BM = B['benchmark']
+    o += ['', f'## {t(BM["title"])} ({t(BM["badge"])})', '', t(BM['notice']), '', t(BM['intro']), '',
+          f'Data: {t(BM["data_title"])}, {t(BM["data_source"])}. {t(BM["data_text"])} '
+          + 'Split: ' + ', '.join(f'{t(x["label"])} {x["n"]} ({t(x["note"])})' for x in BM['split']) + '.', '',
+          f'| Model | Kappa | Offset |', '|---|---|---|', f'| {t(BM["human_label"])} | {BM["human_kappa"]:.2f} | |']
+    o += [f'| {m["name"]} | {float(m["kappa"]):.2f} | {float(m["offset"]):+.2f} |' for m in BM['models']]
+    o += ['', t(BM['method']), ''] + [f'- {t(f)}' for f in BM['findings']] + ['', t(BM['next']), '', t(BM['note'])]
     o += ['', '## Contact', '', f'- Email: {S["email"]}', f'- ORCID: {S["orcid"]}', '']
     return '\n'.join(o)
 
@@ -326,15 +339,14 @@ def crawler_files(site, out):
 # ---------- RivenLabs ----------
 def lab_page(c):
     u, L, B, S = c.u, c.lang, C['lab'], C['site']
-    D = B['demo']
     out = [head(c, tr(B['title'], L), tr(B['description'], L), S['lab_url'], 'lab'), '<body class="lab">',
            f'<a class="skip" href="#main">{u["skip"]}</a><header class="top"><div class="wrap">'
            f'<a class="brand" href="{c.root}{"" if L == "en" else "it/"}index.html"><img src="{c.root}assets/rivenlabs-mark.png" alt="" width="58" height="28">RivenLabs</a>'
-           f'<nav aria-label="{u["nav"]}"><a href="#experiments">{u["experiments"]}</a><a href="#demo">{u["tryit"]}</a>'
+           f'<nav aria-label="{u["nav"]}"><a href="#experiments">{u["experiments"]}</a><a href="#benchmark">{tr(C["lab"]["benchmark"]["nav"], L)}</a>'
            f'<a href="{c.cross("profile")}">{u["profile"]}</a><a class="lang" href="{c.other_lang()}" hreflang="{"it" if L == "en" else "en-GB"}">{u["other"]}</a></nav></div></header>']
-    first_link = tr(C['experiments'][-1]['links'][0]['text'], L)
+    BM = B['benchmark']
     out.append(f'<main id="main"><section class="labhero"><div class="wrap"><div><img class="mark" src="{c.root}assets/rivenlabs-mark.png" alt="" width="330" height="161">'
-               f'<h1>RivenLabs</h1><p class="claim">{tr(B["claim"], L)}</p><div class="actions"><a class="btn" href="#demo">{first_link}</a>'
+               f'<h1>RivenLabs</h1><p class="claim">{tr(B["claim"], L)}</p><div class="actions"><a class="btn" href="#benchmark">{tr(BM["button"], L)}</a>'
                f'<a class="btn ghost" href="{c.cross("profile")}">{u["back"]}</a></div></div>'
                f'<div class="scene"><img src="{c.root}assets/rivenlabs-scene.jpg" alt="" width="1000" height="1000"></div></div></section>')
     out.append(f'<section class="band" id="experiments"><div class="wrap"><h2>{u["experiments"]}</h2><p class="lead">{tr(B["experiments_intro"], L)}</p><ul class="quests">')
@@ -347,24 +359,114 @@ def lab_page(c):
                    f'<div class="status">{u["status"]}: {word}<div class="meter" aria-hidden="true">{bars}</div>'
                    f'<div class="steps" aria-hidden="true">' + ''.join(f'<span>{s}</span>' for s in u['steps']) + '</div></div></li>')
     out.append('</ul></div></section>')
-    ml = dict(y=u['yes'], p=u['partly'], n=u['no']); n = len(D['options'])
-    out.append(f'<section class="band demo" id="demo"><div class="wrap"><h2>{tr(D["title"], L)}</h2><div class="scenario">{tr(D["scenario"], L)}</div>'
-               f'<p>{tr(D["ask"], L)}</p><div class="choices">')
-    for i, o in enumerate(D['options']):
-        out.append(f'<button class="choice" type="button" aria-pressed="false" data-i="{i}"><span class="k">{"ABCDEF"[i]}</span><span>{tr(o, L)}</span></button>')
-    out.append('</div><div class="result" id="result" hidden aria-live="polite"><p class="verdict" id="verdict"></p><div class="scroll"><table class="grid"><thead><tr><th scope="col"></th>'
-               + ''.join(f'<th scope="col" class="c">{u["comment"]} {"ABCDEF"[i]}</th>' for i in range(n)) + '</tr></thead><tbody>')
-    for ci, cr in enumerate(D['criteria']):
-        cells = ''.join(f'<td class="c" data-col="{j}"><span class="dot {D["marks"][j][ci]}" aria-hidden="true"></span><span>{ml[D["marks"][j][ci]]}</span></td>' for j in range(n))
-        out.append(f'<tr><th scope="row">{tr(cr, L)}</th>{cells}</tr>')
-    out.append(f'</tbody></table></div><p>{tr(D["bridge"], L)}</p><p class="note">{tr(D["note"], L)}</p></div></div></section></main>')
-    out.append(footer(c, tr(C['profile']['address'], L)))
-    out.append('<script>{const v=document.getElementById("verdict"),r=document.getElementById("result"),bs=[...document.querySelectorAll(".choice")];'
-               f'const G={json.dumps(tr(D["verdict_best"], L))},B={json.dumps(tr(D["verdict_other"], L))},BEST={int(D["best"])};'
-               'bs.forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.i;bs.forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));'
-               'v.textContent=i===BEST?G:B;r.hidden=false;document.querySelectorAll(".grid td.c").forEach(td=>td.style.background=+td.dataset.col===i?"#f0b23b1f":"");}))}</script>')
-    out.append('</body></html>')
+    out.append(benchmark_section(c))
+    out.append('</main>' + footer(c, tr(C['profile']['address'], L)) + '</body></html>')
     return ''.join(out)
+
+# ---------- primi risultati del benchmark: la gara a pixel ----------
+ROBOT = ["..RRRRRRRR..", ".RRRRRRRRRR.", ".RSSSSSSSSR.", ".RSkSSSSkSR.", ".RSSSSSSSSR.", ".RSSSkkSSSR.",
+         ".RRRRRRRRRR.", "...RRRRRR...", "..RRRRRRRR.."]
+LEGS = {'a': [".RR.....RR..", ".RR.....RR.."], 'b': ["...RR..RR...", "....RR.RR..."]}
+HATS = {'ball': [".....HH.....", "......H....."], 'double': ["..H......H..", "...H....H..."],
+        'gem': ["....GwGG....", ".....GG....."], 'moon': ["....MMM.....", "...M...M...."],
+        'fin': ["......FF....", ".....FFF...."], 'block': ["....BBBB....", ".....BB....."],
+        'spark': ["..A..A..A...", "...A.A.A...."]}
+HUMAN = ["....HHHH....", "...HHHHHH...", "...HFFFFH...", "...FkFFkF...", "...FFFFFF...", "....FFFF....",
+         "..CCCCCCCC..", ".FCCCCCCCCF.", ".F.CCCCCC.F.", "...CCCCCC...", "...PP..PP...", "...PP..PP..."]
+HUMAN_UP = ["F.CCCCCCCC.F", ".FCCCCCCCCF.", "...CCCCCC..."]
+SPRITE = dict(S='#e9f7ff', k='#15123a', H='#c9b8ff', G='#ff6fa3', w='#ffffff', M='#f0b23b', F='#2fb6c9', B='#8a84b8',
+              A='#f0b23b', P='#26206a')
+BODY = {'small': '#2fb6c9', 'large': '#c9b8ff'}
+
+def grid_svg(rows, pal, cls=''):
+    h = len(rows); w = max(len(r) for r in rows)
+    rects = ''.join(f'<rect x="{x}" y="{y}" width="1" height="1" fill="{pal[ch]}"/>'
+                    for y, r in enumerate(rows) for x, ch in enumerate(r) if ch != '.')
+    return f'<svg class="px{(" " + cls) if cls else ""}" viewBox="0 0 {w} {h}" aria-hidden="true">{rects}</svg>'
+
+def robot(m):
+    pal = dict(SPRITE, R=BODY.get(m.get('size'), BODY['small']))
+    hat = HATS.get(m.get('hat'), HATS['ball'])
+    return ''.join(grid_svg(hat + ROBOT + LEGS[f], pal, f) for f in 'ab')
+
+def human(shirt, hair):
+    pal = dict(SPRITE, H=hair, F='#f0c39a', C=shirt, P='#0e0b29', k='#15123a')
+    up = HUMAN[:6] + HUMAN_UP + HUMAN[9:]
+    return grid_svg(HUMAN, pal, 'a') + grid_svg(up, pal, 'b')
+
+def num(x, L, signed=False):
+    t = f'{x:+.2f}' if signed else f'{x:.2f}'
+    t = t.replace('-', '−')
+    return t.replace('.', ',') if L == 'it' else t
+
+def benchmark_section(c):
+    L, BM = c.lang, C['lab']['benchmark']
+    vmax = 0.6
+    pct = lambda k: f'{max(0.0, k) / vmax * 100:.2f}%'
+    hk = float(BM['human_kappa'])
+    o = [f'<section class="band bench" id="benchmark"><div class="wrap"><h2>{tr(BM["title"], L)}</h2>'
+         f'<div class="notice">{grid_svg(ICONS["barrier"], dict(A='#f0b23b', k='#ece9ff'))}<div><p class="badge"><span>{tr(BM["badge"], L)}</span> {tr(BM["updated"], L)}</p>'
+         f'<p>{tr(BM["notice"], L)}</p></div></div><p class="lead">{tr(BM["intro"], L)}</p>']
+    # dataset e divisione unica
+    tot = sum(int(x['n']) for x in BM['split'])
+    seg = ''.join(f'<span class="s{i}" style="flex:{x["n"]}">{grid_svg(ICONS["lock"], dict(L='#ece9ff', A='#f0b23b', k='#15123a')) if i == 2 else ""}</span>' for i, x in enumerate(BM['split']))
+    leg = ''.join(f'<li><i class="s{i}"></i><b>{tr(x["label"], L)}</b> {x["n"]}, {tr(x["note"], L)}</li>' for i, x in enumerate(BM['split']))
+    o.append(f'<div class="dataset"><div><h3>{tr(BM["data_title"], L)}</h3><p class="src">{tr(BM["data_source"], L)}</p><p>{tr(BM["data_text"], L)}</p></div>'
+             f'<div><h3>{tr(BM["split_title"], L)}</h3><div class="split" aria-hidden="true">{seg}</div><ul class="splitleg">{leg}</ul></div></div>')
+    # la gara
+    o.append(f'<div class="arena" aria-hidden="true" style="--h:{pct(hk)}"><div class="hud">'
+             + ''.join(f'<span>{tr(h, L)}</span>' for h in BM['hud']) + '</div>'
+             f'<div class="lanes"><div class="lane head"><div class="lname"><b>{tr(BM["chart_title"], L)}</b></div><div class="rail">'
+             f'<div class="goal"><span class="glabel">{tr(BM["human_label"], L)}: {num(hk, L)}</span>{grid_svg(ICONS["flag"], dict(P='#c9b8ff', w='#ffffff', k='#15123a', K='#ffffff'))}'
+             f'<span class="hum h1">{human("#2fb6c9", "#13262b")}</span><span class="hum h2">{human("#f0b23b", "#7a4a2a")}</span>'
+             '<i class="star st1"></i><i class="star st2"></i><i class="star st3"></i></div></div>'
+             f'<div class="off"><b>{tr(BM["offset_title"], L)}</b></div></div>')
+    for i, m in enumerate(BM['models']):
+        k, off = float(m['kappa']), float(m['offset'])
+        frac = max(0.0, k) / vmax
+        dur = 0.5 + frac * 3.4
+        n = max(2, round(frac * 26))
+        tags = []
+        if m.get('effort'): tags.append(f'{tr(BM["effort_label"], L)} {E(m["effort"])}')
+        if m.get('essays'): tags.append(f'{m["essays"]} {tr(BM["essays_label"], L)}')
+        sign = 'neg' if off < 0 else 'pos'
+        o.append(f'<div class="lane {E(m.get("size", "small"))}" style="--x:{pct(k)};--t:{dur:.2f}s;--n:{n};--i:{i}">'
+                 f'<div class="lname"><b>{E(m["name"])}</b>' + (f'<small>{" · ".join(tags)}</small>' if tags else '') + '</div>'
+                 f'<div class="rail"><span class="trail"></span><span class="runner">{robot(m)}</span>'
+                 f'<span class="score">{num(k, L)}</span><span class="dmg {sign}">{num(off, L, True)}</span></div>'
+                 f'<div class="off {sign}">{num(off, L, True)}</div></div>')
+    o.append(f'</div><div class="ready"><span></span></div><div class="dialog"><p data-t="{E(tr(BM["banner"], L))}">{tr(BM["banner"], L)}</p><p class="sub" data-t="{E(tr(BM["banner_sub"], L))}">{tr(BM["banner_sub"], L)}</p><i class="caret"></i></div></div>')
+    o.append(f'<div class="arenafoot"><ul class="legend"><li><i class="small"></i>{tr(BM["legend"]["small"], L)}</li><li><i class="large"></i>{tr(BM["legend"]["large"], L)}</li>'
+             f'<li><i class="goalkey"></i>{tr(BM["humans_label"], L)}</li></ul>'
+             f'<button class="btn replay" type="button" hidden>▶ {tr(BM["replay"], L)}</button></div>')
+    # tabella per lettori di schermo
+    o.append(f'<table class="sr"><caption>{tr(BM["chart_title"], L)}</caption><thead><tr><th scope="col"></th><th scope="col">Kappa</th>'
+             f'<th scope="col">{tr(BM["offset_title"], L)}</th></tr></thead><tbody>'
+             f'<tr><th scope="row">{tr(BM["human_label"], L)}</th><td>{num(hk, L)}</td><td></td></tr>'
+             + ''.join(f'<tr><th scope="row">{E(m["name"])}</th><td>{num(float(m["kappa"]), L)}</td><td>{num(float(m["offset"]), L, True)}</td></tr>' for m in BM['models'])
+             + '</tbody></table>')
+    o.append(f'<p class="note">{tr(BM["method"], L)}</p><div class="findings"><div><h3>{tr(BM["findings_title"], L)}</h3><ul>'
+             + ''.join(f'<li>{tr(f, L)}</li>' for f in BM['findings']) + f'</ul></div><div><h3>{tr(BM["next_title"], L)}</h3><p>{tr(BM["next"], L)}</p></div></div>'
+             f'<p class="note">{tr(BM["note"], L)}</p></div></section>')
+    o.append('<script>{' + ARENA_JS.replace('READY', json.dumps(tr(BM['ready'], L))).replace('GOTXT', json.dumps(tr(BM['go'], L))) + '}</script>')
+    return ''.join(o)
+
+ARENA_JS = r"""const A=document.querySelector('.arena'),R=document.querySelector('.replay');
+if(A&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+const lanes=[...A.querySelectorAll('.lane:not(.head)')],ps=[...A.querySelectorAll('.dialog p')],T=A.querySelector('.ready span');let timers=[],played=false;
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+function play(){timers.forEach(clearTimeout);timers=[];R.hidden=true;
+ A.classList.remove('fin','go','said');lanes.forEach(l=>l.classList.remove('run','done'));void A.offsetWidth;
+ A.classList.add('armed','intro');T.textContent=READY;
+ later(()=>{T.textContent=GOTXT;A.classList.add('go')},1100);
+ later(()=>{A.classList.remove('intro','go');let left=lanes.length;
+  lanes.forEach((l,i)=>later(()=>{l.classList.add('run');const t=parseFloat(getComputedStyle(l).getPropertyValue('--t'))*1000;
+   later(()=>{l.classList.replace('run','done');if(--left===0)later(finish,700)},t+60)},i*140))},1800)}
+function finish(){A.classList.add('fin');let d=0;ps.forEach(p=>{const f=p.dataset.t;p.textContent='';[...f].forEach((ch,j)=>later(()=>{p.textContent+=ch},d+j*32));d+=f.length*32+250});
+ later(()=>{A.classList.add('said');R.hidden=false},d)}
+A.classList.add('armed');
+new IntersectionObserver((es,ob)=>{es.forEach(e=>{if(e.isIntersecting&&!played){played=true;play();ob.disconnect()}})},{threshold:.35}).observe(A);
+R.addEventListener('click',play)}"""
 
 # ---------- scrittura ----------
 def write_site(site, out, preview):

@@ -15,7 +15,7 @@ Tutti i contenuti stanno nella cartella `content/`, in file YAML leggibili:
 | `profile.yml` | testi del profilo: presentazione, ricerca, percorso |
 | `training.yml` | formazione dei docenti, universitari e di scuola |
 | `experiments.yml` | esperimenti di RivenLabs con il loro stato |
-| `lab.yml` | testi di RivenLabs e l'esercizio sul feedback |
+| `lab.yml` | testi di RivenLabs e i primi risultati del benchmark (numeri e testi della gara animata) |
 | `site.yml` | indirizzi dei due siti, foto, CV, contatti, dati strutturati su di te |
 
 Per aggiungere un intervento: apri `content/talks.yml` su GitHub, premi la matita,

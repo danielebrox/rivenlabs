@@ -13,39 +13,76 @@ experiments_intro:
   en: "Each experiment starts from a question and moves through stages: idea, prototype, pilot with students and teachers, available tool."
   it: "Ogni esperimento nasce da una domanda e avanza per tappe: idea, prototipo, pilota con studenti e docenti, strumento disponibile."
 
-# Esercizio interattivo sul feedback
-demo:
-  title: {en: "Try it: which feedback helps revision?", it: "Prova: quale feedback aiuta a rivedere?"}
-  scenario:
-    en: "A pre-service teacher plans an activity: <b>'After watching the video on the water cycle, groups make a poster.'</b> Her goal is for pupils to understand why clouds form."
-    it: "Una futura insegnante progetta un'attività: <b>«Dopo aver guardato il video sul ciclo dell'acqua, i gruppi preparano un poster.»</b> Il suo obiettivo è che gli alunni capiscano perché si formano le nuvole."
-  ask:
-    en: Which of these comments would help her most to revise the activity? Pick one.
-    it: Quale di questi commenti la aiuterebbe di più a rivedere l'attività? Scegline uno.
-  options:
-    - {en: "'Nice idea, the poster is engaging!'", it: "«Bella idea, il poster è coinvolgente!»"}
-    - {en: "'Add a final test.'", it: "«Inserisci una verifica finale.»"}
-    - {en: "'Which part of the poster would show that the group can explain condensation? Try asking for a caption that links cooling air to droplets forming.'", it: "«Quale parte del poster mostrerebbe che il gruppo sa spiegare la condensazione? Prova a chiedere una didascalia che colleghi il raffreddamento dell'aria alla formazione delle goccioline.»"}
-  best: 2
-  criteria:
-    - {en: Starts from the learning goal, it: Parte dall'obiettivo di apprendimento}
-    - {en: Says what to observe in pupils, it: Indica cosa osservare negli alunni}
-    - {en: Suggests a concrete revision, it: Propone una revisione concreta}
-    - {en: Opens a dialogue with the receiver, it: Apre un dialogo con chi lo riceve}
-  # una riga per commento, un valore per criterio: y = sì, p = in parte, n = no
-  marks:
-    - [n, n, n, n]
-    - [n, p, p, n]
-    - [y, y, y, y]
-  verdict_best:
-    en: "You picked the comment that meets all four criteria. One limit remains that the comment itself misses: a poster is a group product, so it does not show what each pupil understood."
-    it: "Hai scelto il commento che soddisfa tutti e quattro i criteri. Resta un limite che il commento stesso non vede: il poster è un prodotto di gruppo, quindi non mostra cosa ha capito ciascun alunno."
-  verdict_other:
-    en: "This comment leaves the teacher without a clear next step. Look at the table: the third comment links the goal to observable evidence and suggests a precise change."
-    it: "Questo commento lascia l'insegnante senza un passo successivo chiaro. Guarda la tabella: il terzo commento collega l'obiettivo a una prova osservabile e propone una modifica precisa."
-  bridge:
-    en: The benchmark applies the same reasoning, criterion by criterion, to feedback and grades written by language models.
-    it: Il benchmark applica lo stesso ragionamento, criterio per criterio, ai feedback e alle valutazioni scritti dai modelli linguistici.
+# PRIMI RISULTATI DEL BENCHMARK (sezione provvisoria)
+# Per aggiornare i numeri cambia i valori in models; human_kappa è l'accordo fra i due valutatori.
+# kappa: kappa pesato quadratico medio con i due valutatori; offset: punteggio del modello meno media dei valutatori.
+# size: small (fino a 26B) o large. hat: cappello dello sprite (ball, double, gem, moon, fin, block, spark). effort: sforzo di ragionamento, come impostato per il modello.
+benchmark:
+  title: {en: "First results: language models as assessors", it: "Primi risultati: i modelli linguistici come valutatori"}
+  updated: {en: Updated 11 December 2026, it: Aggiornato all'11 dicembre 2026}
+  badge: {en: Provisional, it: Provvisorio}
+  notice:
+    en: "These numbers come from a first development run and will be replaced. Two things are still in development: a validation procedure for rubric-based assessment by language models (the protocol presented at WAILS 2026, not yet tested empirically) and a public benchmark with a leaderboard, which will report results on the locked test set only."
+    it: "Questi numeri vengono da una prima prova sul set di sviluppo e saranno sostituiti. Sono ancora in sviluppo due cose: una procedura di validazione per la valutazione con rubrica affidata ai modelli linguistici (il protocollo presentato a WAILS 2026, non ancora verificato empiricamente) e un benchmark pubblico con classifica, che riporterà solo i risultati sul set di test bloccato."
+  intro:
+    en: Nine language models scored student essays against a six-trait rubric, given the rubric alone and no scored examples. We compare their scores with those of the two human raters who scored the same essays.
+    it: Nove modelli linguistici hanno valutato elaborati di studenti con una rubrica a sei tratti, ricevendo solo la rubrica e nessun esempio valutato. Confrontiamo i loro punteggi con quelli dei due valutatori umani che hanno corretto gli stessi elaborati.
+  data_title: {en: "ASAP, essay set 8", it: "ASAP, set 8"}
+  data_source: {en: "Hewlett Foundation (Kaggle, 2012)", it: "Hewlett Foundation (Kaggle, 2012)"}
+  data_text:
+    en: 723 narrative essays written in grade 10; six traits, each scored 1 to 6 by two raters.
+    it: 723 testi narrativi scritti al decimo anno di scuola; sei tratti, ciascuno valutato da 1 a 6 da due valutatori.
+  split_title: {en: "Split once, as the protocol requires", it: "Divisione unica, come chiede il protocollo"}
+  split:
+    - {n: 100, label: {en: Development, it: Sviluppo}, note: {en: used here, it: usato qui}}
+    - {n: 150, label: {en: Calibration, it: Calibrazione}, note: {en: for choosing the procedure, it: per scegliere la procedura}}
+    - {n: 473, label: {en: Locked test, it: Test bloccato}, note: {en: never used, it: mai usato}}
+  nav: {en: First results, it: Primi risultati}
+  button: {en: See the first results, it: Guarda i primi risultati}
+  hud:
+    - {en: "Stage 1: development set", it: "Livello 1: set di sviluppo"}
+    - {en: 19 essays, it: 19 elaborati}
+    - {en: Rubric only, it: Solo rubrica}
+  ready: {en: "READY?", it: "PRONTI?"}
+  go: {en: "GO!", it: "VIA!"}
+  banner: {en: No model reached the human raters, it: Nessun modello ha raggiunto i valutatori umani}
+  banner_sub: {en: 8 of 9 more severe than the humans, it: 8 su 9 più severi degli umani}
+  replay: {en: Replay, it: Rigioca}
+  humans_label: {en: human raters, it: valutatori umani}
+  chart_title: {en: Weighted kappa with the human raters, it: Kappa pesato con i valutatori umani}
+  offset_title: {en: Mean offset, it: Scarto medio}
+  human_label: {en: "Rater vs rater", it: "Valutatore vs valutatore"}
+  human_kappa: 0.49
+  legend:
+    small: {en: "small models (up to 26B)", it: "modelli piccoli (fino a 26B)"}
+    large: {en: large models, it: modelli grandi}
+  models:
+    - {name: "Kimi K3.1 Pro", hat: moon, size: large, effort: high, kappa: 0.45, offset: -0.33, essays: 15}
+    - {name: "Gemma 4 26B-A4B", hat: gem, size: small, effort: "off", kappa: 0.33, offset: -0.62}
+    - {name: "DeepSeek V4.1 Flash", hat: fin, size: large, effort: high, kappa: 0.28, offset: -0.42}
+    - {name: "Granite 4.2 8B", hat: block, size: small, effort: none, kappa: 0.23, offset: -0.43}
+    - {name: "Qwen3.5 9B", hat: spark, size: small, effort: "off", kappa: 0.20, offset: -0.68}
+    - {name: "Gemma 3 12B", hat: gem, size: small, effort: "", kappa: 0.16, offset: -0.74}
+    - {name: "Mistral Large 4", hat: double, size: large, effort: high, kappa: 0.13, offset: -0.28}
+    - {name: "Gemma 3 4B", hat: gem, size: small, effort: "", kappa: 0.08, offset: 1.07}
+    - {name: "gpt-oss 20B", hat: ball, size: small, effort: low, kappa: 0.01, offset: -1.04}
+  effort_label: {en: reasoning effort, it: sforzo di ragionamento}
+  essays_label: {en: essays, it: elaborati}
+  method:
+    en: "Kappa: quadratic weighted kappa, mean of the agreement with each rater, averaged over the six traits; 19 development essays (Kimi K3.1 Pro: 15), so the uncertainty is about ±0.2. Offset: model score minus the raters' mean, in points on the 1 to 6 scale; a negative value means the model is more severe."
+    it: "Kappa: kappa pesato quadratico, media dell'accordo con ciascun valutatore, mediata sui sei tratti; 19 elaborati di sviluppo (Kimi K3.1 Pro: 15), quindi l'incertezza è di circa ±0,2. Scarto: punteggio del modello meno la media dei valutatori, in punti sulla scala da 1 a 6; un valore negativo indica un modello più severo."
+  findings_title: {en: What we see so far, it: Cosa si vede per ora}
+  findings:
+    - en: No model reaches the agreement between the two human raters on the same essays (0.49).
+      it: Nessun modello raggiunge l'accordo tra i due valutatori umani sugli stessi elaborati (0,49).
+    - en: Eight models out of nine score lower than the raters; Gemma 3 4B is the only lenient one.
+      it: Otto modelli su nove assegnano punteggi più bassi dei valutatori; Gemma 3 4B è l'unico indulgente.
+    - en: "Exact agreement and kappa can rank models differently: Mistral Large 4 gives exactly the raters' score in 44% of cases, among the highest, yet its kappa is 0.13. This is why the protocol does not rely on agreement alone."
+      it: "Accordo esatto e kappa possono ordinare i modelli in modo diverso: Mistral Large 4 assegna esattamente il punteggio dei valutatori nel 44% dei casi, tra i valori più alti, ma il suo kappa è 0,13. Per questo il protocollo non si ferma all'accordo."
+  next_title: {en: Next, it: Prossimi passi}
+  next:
+    en: Complete the runs with scored examples and with frontier models, choose procedure and conditions on the calibration set, preregister the analysis, then run once on the locked test set. Only those results will enter the benchmark.
+    it: Completare le prove con esempi valutati e con modelli di frontiera, scegliere procedura e condizioni sul set di calibrazione, preregistrare l'analisi, poi un'unica esecuzione sul test bloccato. Solo quei risultati entreranno nel benchmark.
   note:
-    en: Scenario and comments were written for this site.
-    it: Scenario e commenti sono scritti per questo sito.
+    en: "Only aggregate numbers are published, as the ASAP competition rules allow; no essay text appears on this site."
+    it: "Si pubblicano solo numeri aggregati, come ammette il regolamento della competizione ASAP; nessun testo degli elaborati compare su questo sito."

@@ -8,9 +8,11 @@
   status: {en: prototype, it: prototipo}
   title: {en: "Which LLM grades best?", it: "Quale LLM valuta meglio?"}
   text:
-    en: A test bench comparing language models, including open models running locally, as they assess student work with rubrics and exemplars. The comparison runs criterion by criterion, to show where a model can be trusted and where it cannot.
-    it: Un banco di prova che mette a confronto modelli linguistici, anche aperti ed eseguiti in locale, mentre valutano elaborati di studenti con rubriche ed exemplar. Il confronto avviene criterio per criterio, per capire dove un modello è affidabile e dove no.
+    en: A test bench comparing language models, including open models running locally, as they assess student work with rubrics and exemplars. The comparison runs criterion by criterion, to show where a model can be trusted and where it cannot. A first development run on public essays is shown below.
+    it: Un banco di prova che mette a confronto modelli linguistici, anche aperti ed eseguiti in locale, mentre valutano elaborati di studenti con rubriche ed exemplar. Il confronto avviene criterio per criterio, per capire dove un modello è affidabile e dove no. Qui sotto una prima prova di sviluppo su elaborati pubblici.
   links:
+    - text: {en: "First results (provisional)", it: "Primi risultati (provvisori)"}
+      url: "#benchmark"
     - text: {en: "The protocol, WAILS 2026", it: "Il protocollo, WAILS 2026"}
       url:
     - text: {en: The study on LLM feedback, it: Lo studio sul feedback degli LLM}
@@ -37,14 +39,3 @@
   links:
     - text: {en: The ARACNE project, it: Il progetto ARACNE}
       url: https://doi.org/10.3030/101095188
-
-- icon: pencil
-  stage: 4
-  status: {en: available, it: disponibile}
-  title: {en: "Which feedback helps revision?", it: "Quale feedback aiuta a rivedere?"}
-  text:
-    en: A short exercise on feedback quality, using the same criterion-based logic as the benchmark. Try it below.
-    it: Un esercizio breve sulla qualità del feedback, con la stessa logica a criteri del benchmark. Si prova qui sotto.
-  links:
-    - text: {en: Try the exercise, it: Prova l'esercizio}
-      url: "#demo"
